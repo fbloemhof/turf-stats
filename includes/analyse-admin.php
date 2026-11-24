@@ -103,22 +103,33 @@ function turf_analyse_render_admin_page() {
 }
 
 /**
- * Inline SVG line chart for a single daily metric (load time, time/visit) -
- * same pure-markup approach as turf_render_hourly_visitors_chart() in
- * views-admin.php (viewBox-scaled, non-scaling strokes, <title> tooltips, no
- * chart library/JS), but for a Y-m-d date series instead of a fixed 0-23 hour
- * axis, and min/max-scaled instead of zero-based (a load time/duration trend
- * has no meaningful zero floor to anchor to).
+ * Daily line chart for a single metric (load time, time/visit), built to
+ * read as the same chart as the overview's daily bars
+ * (turf_render_daily_chart() in views-admin.php): it reuses that chart's
+ * .bk-stats-chart columns, so height, date labels, value labels, density
+ * steps and the per-day hover card are identical - only the bars are
+ * swapped for a line.
+ *
+ * The SVG draws just the line and its tinted area. It is stretched to the
+ * plot with preserveAspectRatio="none", which is fine for paths with
+ * non-scaling strokes but would distort text and circles - so labels,
+ * values and dots are HTML inside the day columns instead. The columns
+ * have no gap, so day i's centre sits at exactly (i + 0.5) / count of the
+ * width, which is where the SVG puts its point (viewBox x = i + 0.5).
+ *
+ * Zero-based like the bars, with the same 88% headroom for the value label:
+ * a min/max-scaled axis made a 20ms wobble look like a cliff.
  *
  * @param array[]  $series       turf_get_daily_load_time_series() /
  *                                turf_get_daily_session_duration_series()'s
  *                                return shape: array('date' => 'Y-m-d',
  *                                'value' => int|null), oldest first.
- * @param callable $format_value Formats one raw value for its tooltip/axis
+ * @param callable $format_value Formats one raw value for its tooltip/value
  *                                label (turf_format_load_time() /
  *                                turf_format_duration()).
  */
 function turf_render_trend_chart( $series, $format_value ) {
+	$series = array_values( $series );
 	$values = array_filter( array_column( $series, 'value' ), function ( $v ) {
 		return null !== $v;
 	} );
@@ -127,40 +138,35 @@ function turf_render_trend_chart( $series, $format_value ) {
 		return; // No output, so turf_maybe_add_meta_box() drops the box.
 	}
 
-	$min = min( $values );
-	$max = max( $values );
-
-	// A flat line (or a single real data point) needs artificial headroom, or
-	// it would sit exactly on the plot's top/bottom edge with nothing to
-	// distinguish "flat" from "no data".
-	if ( $min === $max ) {
-		$min = max( 0, $min - 1 );
-		$max = $max + 1;
-	}
-
+	$max   = max( 1, max( $values ) );
 	$count = count( $series );
 
-	// viewBox coordinate space; CSS scales it to 100% width - same dimensions
-	// as the hourly chart, so the two chart types read as one visual family.
-	$w       = 720;
-	$h       = 140;
-	$pad_top = 10;
-	$pad_bot = 18;
-	$plot_h  = $h - $pad_top - $pad_bot;
+	// Same density steps as turf_render_daily_chart(), anchored to the
+	// newest day so the most recent value is always labelled.
+	if ( $count <= 14 ) {
+		$density_class = '';
+		$label_every   = 1;
+	} elseif ( $count <= 45 ) {
+		$density_class = ' bk-stats-chart--dense';
+		$label_every   = 2;
+	} elseif ( $count <= 120 ) {
+		$density_class = ' bk-stats-chart--very-dense';
+		$label_every   = 7;
+	} elseif ( $count <= 200 ) {
+		$density_class = ' bk-stats-chart--very-dense';
+		$label_every   = 14;
+	} else {
+		$density_class = ' bk-stats-chart--very-dense';
+		$label_every   = 30;
+	}
 
-	$points = array();
-	foreach ( array_values( $series ) as $i => $day ) {
-		if ( null === $day['value'] ) {
-			$points[] = null;
-			continue;
-		}
+	$plot_max_pct = 88;
 
-		$points[] = array(
-			'x'     => ( $count > 1 ) ? round( ( $i / ( $count - 1 ) ) * $w, 1 ) : $w / 2,
-			'y'     => round( $pad_top + ( 1 - ( $day['value'] - $min ) / ( $max - $min ) ) * $plot_h, 1 ),
-			'date'  => $day['date'],
-			'value' => $day['value'],
-		);
+	// Height of each day's point in % of the plot, or null for a day
+	// without data.
+	$pcts = array();
+	foreach ( $series as $day ) {
+		$pcts[] = ( null === $day['value'] ) ? null : round( ( $day['value'] / $max ) * $plot_max_pct, 1 );
 	}
 
 	// Break the line at any gap (a day with no data) instead of connecting
@@ -168,8 +174,8 @@ function turf_render_trend_chart( $series, $format_value ) {
 	$segments = array();
 	$current  = array();
 
-	foreach ( $points as $point ) {
-		if ( null === $point ) {
+	foreach ( $pcts as $i => $pct ) {
+		if ( null === $pct ) {
 			if ( $current ) {
 				$segments[] = $current;
 				$current    = array();
@@ -177,72 +183,56 @@ function turf_render_trend_chart( $series, $format_value ) {
 			continue;
 		}
 
-		$current[] = $point;
+		$current[] = array( $i + 0.5, round( 100 - $pct, 1 ) );
 	}
 
 	if ( $current ) {
 		$segments[] = $current;
 	}
 
-	// Same density thresholds as turf_render_daily_chart() (views-admin.php) -
-	// see there for why: custom ranges run up to a year, and labelling every
-	// single day past ~45 of them just smears neighbouring labels together.
-	if ( $count <= 14 ) {
-		$label_every = 1;
-	} elseif ( $count <= 45 ) {
-		$label_every = 2;
-	} elseif ( $count <= 120 ) {
-		$label_every = 7;
-	} elseif ( $count <= 200 ) {
-		$label_every = 14;
-	} else {
-		$label_every = 30;
-	}
-
-	$baseline = $pad_top + $plot_h;
+	$label = call_user_func( $format_value, min( $values ) ) . ' – ' . call_user_func( $format_value, max( $values ) );
 	?>
-	<svg class="bk-trend-chart__svg" viewBox="0 0 <?php echo (int) $w; ?> <?php echo (int) $h; ?>" preserveAspectRatio="none" role="img" aria-label="<?php echo esc_attr( call_user_func( $format_value, $min ) . ' – ' . call_user_func( $format_value, $max ) ); ?>">
-		<line class="bk-trend-chart__grid" x1="0" y1="<?php echo esc_attr( $baseline ); ?>" x2="<?php echo (int) $w; ?>" y2="<?php echo esc_attr( $baseline ); ?>" vector-effect="non-scaling-stroke" />
-
-		<text class="bk-trend-chart__axis bk-trend-chart__axis--y" x="4" y="<?php echo (int) ( $pad_top + 9 ); ?>"><?php echo esc_html( call_user_func( $format_value, $max ) ); ?></text>
-		<text class="bk-trend-chart__axis bk-trend-chart__axis--y" x="4" y="<?php echo (int) ( $baseline - 4 ); ?>"><?php echo esc_html( call_user_func( $format_value, $min ) ); ?></text>
-
-		<?php foreach ( $segments as $segment ) : ?>
-			<?php
-			$path = '';
-			foreach ( $segment as $i => $p ) {
-				$path .= ( 0 === $i ? 'M' : 'L' ) . $p['x'] . ' ' . $p['y'] . ' ';
-			}
-			$path = trim( $path );
-			?>
-			<path class="bk-trend-chart__line" d="<?php echo esc_attr( $path ); ?>" vector-effect="non-scaling-stroke" />
-			<?php foreach ( $segment as $p ) : ?>
-				<circle class="bk-trend-chart__dot" cx="<?php echo esc_attr( $p['x'] ); ?>" cy="<?php echo esc_attr( $p['y'] ); ?>" r="1.5" vector-effect="non-scaling-stroke">
-					<title>
-						<?php
-						printf(
-							/* translators: 1: date, 2: already-formatted value (e.g. "120ms", "2m 45s") */
-							esc_html__( '%1$s — %2$s', 'turf-stats' ),
-							esc_html( date_i18n( 'j M', strtotime( $p['date'] ) ) ),
-							esc_html( call_user_func( $format_value, $p['value'] ) )
-						);
-						?>
-					</title>
-				</circle>
+	<div class="bk-stats-chart bk-trend-chart<?php echo esc_attr( $density_class ); ?>" role="img" aria-label="<?php echo esc_attr( $label ); ?>">
+		<svg class="bk-trend-chart__svg" viewBox="0 0 <?php echo (int) $count; ?> 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+			<?php foreach ( $segments as $segment ) : ?>
+				<?php
+				$line = '';
+				foreach ( $segment as $j => $p ) {
+					$line .= ( 0 === $j ? 'M' : 'L' ) . $p[0] . ' ' . $p[1] . ' ';
+				}
+				$line  = trim( $line );
+				$first = $segment[0];
+				$last  = $segment[ count( $segment ) - 1 ];
+				$area  = $line . ' L' . $last[0] . ' 100 L' . $first[0] . ' 100 Z';
+				?>
+				<path class="bk-trend-chart__area" d="<?php echo esc_attr( $area ); ?>" />
+				<path class="bk-trend-chart__line" d="<?php echo esc_attr( $line ); ?>" vector-effect="non-scaling-stroke" />
 			<?php endforeach; ?>
-		<?php endforeach; ?>
+		</svg>
 
-		<?php foreach ( array_values( $series ) as $i => $day ) : ?>
+		<?php foreach ( $series as $i => $day ) : ?>
 			<?php
-			if ( 0 !== ( $count - 1 - $i ) % $label_every ) {
-				continue;
-			}
-
-			$x      = ( $count > 1 ) ? round( ( $i / ( $count - 1 ) ) * $w, 1 ) : $w / 2;
-			$anchor = ( 0 === $i ) ? 'start' : ( ( $count - 1 === $i ) ? 'end' : 'middle' );
+			$pct        = $pcts[ $i ];
+			$show_value = null !== $pct && 0 === ( $count - 1 - $i ) % $label_every;
+			$title      = sprintf(
+				/* translators: 1: date, 2: already-formatted value (e.g. "120ms", "2m 45s") */
+				__( '%1$s — %2$s', 'turf-stats' ),
+				date_i18n( 'd M', strtotime( $day['date'] ) ),
+				call_user_func( $format_value, $day['value'] )
+			);
 			?>
-			<text class="bk-trend-chart__axis" x="<?php echo esc_attr( $x ); ?>" y="<?php echo (int) $h; ?>" text-anchor="<?php echo esc_attr( $anchor ); ?>"><?php echo esc_html( date_i18n( 'd M', strtotime( $day['date'] ) ) ); ?></text>
+			<div class="bk-stats-chart__col" title="<?php echo esc_attr( $title ); ?>">
+				<div class="bk-stats-chart__bars">
+					<?php if ( null !== $pct ) : ?>
+						<span class="bk-trend-chart__dot" style="bottom:<?php echo esc_attr( $pct ); ?>%"></span>
+					<?php endif; ?>
+					<?php if ( $show_value ) : ?>
+						<span class="bk-stats-chart__value bk-trend-chart__value" style="bottom:<?php echo esc_attr( $pct ); ?>%"><?php echo esc_html( call_user_func( $format_value, $day['value'] ) ); ?></span>
+					<?php endif; ?>
+				</div>
+				<span class="bk-stats-chart__label"><?php echo esc_html( date_i18n( 'd M', strtotime( $day['date'] ) ) ); ?></span>
+			</div>
 		<?php endforeach; ?>
-	</svg>
+	</div>
 	<?php
 }

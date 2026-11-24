@@ -2350,14 +2350,29 @@ function turf_admin_inline_css() {
 		.bk-stats-heatmap { border-collapse: collapse; width: 100%; }
 		.bk-stats-heatmap th { font-size: 10px; color: #646970; font-weight: 400; text-align: center; padding: 2px; }
 		.bk-stats-heatmap td { height: 18px; border: 1px solid #fff; }
-		/* Same visual family as .bk-stats-hourly (the peak-hours chart) - see
-		   turf_render_trend_chart() in includes/analyse-admin.php. */
-		.bk-trend-chart__svg { display: block; width: 100%; height: auto; overflow: visible; }
+		/* Trend charts on Analyse (turf_render_trend_chart() in
+		   includes/analyse-admin.php) reuse the .bk-stats-chart columns above
+		   and overlay a line. No column gap, so each day's centre lines up
+		   with its SVG point at (i + 0.5) / count. The SVG covers exactly the
+		   160px .bk-stats-chart__bars strip (10px top padding) and sits
+		   behind the dots; it ignores the pointer so the column hover and
+		   its title tooltip still work. Line and area use the same colours
+		   as the peak-hours chart (.bk-stats-hourly). */
+		.bk-trend-chart { position: relative; gap: 0; }
+		.bk-trend-chart__svg { position: absolute; top: 10px; left: 0; width: 100%; height: 160px; overflow: visible; pointer-events: none; }
+		.bk-trend-chart__area { fill: color-mix(in srgb, var(--wp-admin-theme-color, #2271b1) 12%, transparent); }
 		.bk-trend-chart__line { fill: none; stroke: var(--wp-admin-theme-color, #2271b1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-		.bk-trend-chart__dot { fill: var(--wp-admin-theme-color, #2271b1); stroke: #fff; stroke-width: 1.2; }
-		.bk-trend-chart__grid { stroke: #dcdcde; stroke-width: 1; }
-		.bk-trend-chart__axis { fill: #646970; font-size: 10px; }
-		.bk-trend-chart__axis--y { font-variant-numeric: tabular-nums; }
+		.bk-trend-chart__dot { position: absolute; left: 50%; z-index: 1; width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; box-sizing: border-box; border: 1.5px solid #fff; border-radius: 50%; background: var(--wp-admin-theme-color, #2271b1); }
+		.bk-stats-chart--very-dense .bk-trend-chart__dot { display: none; }
+		.bk-stats-chart__col:hover .bk-trend-chart__dot { display: block; transform: scale(1.3); }
+		/* Lift the value clear of the dot it labels, with a white halo so a
+		   neighbouring stretch of line running through it stays readable. */
+		.bk-trend-chart__value { z-index: 1; padding-bottom: 7px; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+		.bk-stats-chart--dense .bk-trend-chart__value { padding-bottom: 6px; }
+		/* A unit like "ms" or "2m 45s" is wider than a dense column; anchor
+		   the outermost values inwards so they don't run past the box. */
+		.bk-trend-chart .bk-stats-chart__col:first-of-type .bk-trend-chart__value { right: auto; text-align: left; }
+		.bk-trend-chart .bk-stats-chart__col:last-child .bk-trend-chart__value { left: auto; text-align: right; }
 		CSS;
 }
 
