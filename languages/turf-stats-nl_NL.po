@@ -1589,8 +1589,9 @@ msgid "Searched for, but nothing found:"
 msgstr "Gezocht, maar niets gevonden:"
 
 #: includes/email-report.php
-msgid "Details in your dashboard under Turf Stats > 404s and Turf Stats > Analysis."
-msgstr "Details in je dashboard onder Turf Stats > 404's en Turf Stats > Analyse."
+#. translators: 1: admin menu name ("Statistics"), 2: "404s" submenu, 3: "Analysis" submenu
+msgid "Details in your dashboard under %1$s > %2$s and %1$s > %3$s."
+msgstr "Details in je dashboard onder %1$s > %2$s en %1$s > %3$s."
 
 #: includes/email-report.php
 msgid "Top search terms"
@@ -1599,12 +1600,11 @@ msgstr "Top zoektermen"
 #: includes/email-report.php
 msgid ""
 "Enjoying Turf Stats? A short review on WordPress.org helps other site "
-"owners find it. Look up \"Turf Stats\" in the plugin directory - no link "
-"here, on purpose."
+"owners find it. Look up \"Turf Stats\" in the plugin directory."
 msgstr ""
 "Vind je Turf Stats handig? Een korte review op WordPress.org helpt andere "
 "site-eigenaren de plugin te vinden. Zoek op \"Turf Stats\" in de "
-"plugin-directory - bewust zonder link."
+"plugin-directory."
 
 #. translators: %s: date and time of the first report
 #: includes/email-report-admin.php

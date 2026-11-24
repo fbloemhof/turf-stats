@@ -294,7 +294,7 @@ function turf_email_report_subject( $days ) {
  *
  * The mail contains no links at all, on purpose: page titles, referrers,
  * paths and search terms are plain text, and where it points somewhere it
- * names the admin screen instead ("Turf Stats > 404s"). A report that never
+ * names the admin screen instead ("Statistics > 404s"). A report that never
  * links is one recipients can trust not to be phishing.
  *
  * @param int  $days        Report period length (7 or 30).
@@ -425,7 +425,19 @@ function turf_render_email_report_html( $days, $review_hint = false ) {
 				</table>
 			<?php endif; ?>
 
-			<p style="margin:8px 0 24px;font-size:12px;color:#646970"><?php esc_html_e( 'Details in your dashboard under Turf Stats > 404s and Turf Stats > Analysis.', 'turf-stats' ); ?></p>
+			<p style="margin:8px 0 24px;font-size:12px;color:#646970">
+				<?php
+				// Built from the menu labels themselves, so the mail always names
+				// the screens exactly as the admin menu shows them.
+				printf(
+					/* translators: 1: admin menu name ("Statistics"), 2: "404s" submenu, 3: "Analysis" submenu */
+					esc_html__( 'Details in your dashboard under %1$s > %2$s and %1$s > %3$s.', 'turf-stats' ),
+					esc_html__( 'Statistics', 'turf-stats' ),
+					esc_html__( '404s', 'turf-stats' ),
+					esc_html__( 'Analysis', 'turf-stats' )
+				);
+				?>
+			</p>
 		<?php endif; ?>
 
 		<?php if ( $top_pages ) : ?>
@@ -466,7 +478,7 @@ function turf_render_email_report_html( $days, $review_hint = false ) {
 
 		<?php if ( $review_hint ) : ?>
 			<p style="margin:0;padding:12px;background:#f6f7f7;font-size:13px;color:#50575e">
-				<?php esc_html_e( 'Enjoying Turf Stats? A short review on WordPress.org helps other site owners find it. Look up "Turf Stats" in the plugin directory - no link here, on purpose.', 'turf-stats' ); ?>
+				<?php esc_html_e( 'Enjoying Turf Stats? A short review on WordPress.org helps other site owners find it. Look up "Turf Stats" in the plugin directory.', 'turf-stats' ); ?>
 			</p>
 		<?php endif; ?>
 

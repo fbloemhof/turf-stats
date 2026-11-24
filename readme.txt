@@ -147,6 +147,9 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
 * A change of 0% shows as a neutral grey badge without an arrow.
 * The hourly chart draws the hour in progress as a dotted line to an open
   dot, so a just-started hour no longer looks like a sudden drop.
+* The email report names the admin screens as the menu shows them
+  ("Statistics > 404s" instead of "Turf Stats > 404s"), in the site's
+  language. The review hint is shorter.
 
 = 1.33.0 =
 * The email report has a "Needs attention" section: 404 errors seen by
