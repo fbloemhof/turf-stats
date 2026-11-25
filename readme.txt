@@ -2,7 +2,7 @@
 Contributors: freakstar
 Tags: analytics, statistics, privacy, page views, cookieless
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.34.0
 License: GPLv2 or later
@@ -153,6 +153,7 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
 * The "Load time trend" and "Time/visit trend" charts on Analysis now look
   like the overview chart: same height, date and value labels and per-day
   hover, and the axis starts at zero, so small changes no longer look big.
+* Tested with WordPress 7.2 and PHP 8.6.
 
 = 1.33.0 =
 * The email report has a "Needs attention" section: 404 errors seen by
