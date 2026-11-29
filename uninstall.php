@@ -72,6 +72,7 @@ foreach ( array(
 	'turf_remove_data_on_uninstall',
 	'turf_suspect_last_day',
 	'turf_funnels_definition',
+	'turf_content_groups_definition',
 	'turf_email_report_enabled',
 	'turf_email_report_recipient',
 	'turf_email_report_all_admins',

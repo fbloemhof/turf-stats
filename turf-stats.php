@@ -53,6 +53,7 @@ require_once TURF_PATH . 'includes/search.php';
 require_once TURF_PATH . 'includes/search-admin.php';
 require_once TURF_PATH . 'includes/sessions.php';
 require_once TURF_PATH . 'includes/sessions-admin.php';
+require_once TURF_PATH . 'includes/content-groups.php';
 require_once TURF_PATH . 'includes/analytics.php';
 require_once TURF_PATH . 'includes/analytics-admin.php';
 require_once TURF_PATH . 'includes/authors-admin.php';

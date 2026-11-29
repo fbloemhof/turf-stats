@@ -40,6 +40,10 @@ function turf_analyse_register_metaboxes() {
 		turf_render_trend_chart( turf_get_daily_session_duration_series( $days ), 'turf_format_duration' );
 	}, $hook, 'normal' );
 
+	turf_maybe_add_meta_box( 'turf_content_groups', __( 'Content groups', 'turf-stats' ), function () use ( $days ) {
+		turf_render_content_groups( $days );
+	}, $hook, 'normal' );
+
 	turf_maybe_add_meta_box( 'turf_landing_pages', __( 'Landing pages', 'turf-stats' ), function () use ( $days ) {
 		turf_render_landing_pages( $days );
 	}, $hook, 'normal' );
