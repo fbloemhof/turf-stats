@@ -34,6 +34,10 @@ function turf_bots_register_metaboxes() {
 		turf_bots_render_overview( $days );
 	}, $hook, 'turf_bots_overview' );
 
+	add_meta_box( 'turf_bots_ai', __( 'AI crawlers and AI visitors', 'turf-stats' ), function () use ( $days ) {
+		turf_bots_render_ai_summary( $days );
+	}, $hook, 'turf_bots_wide' );
+
 	add_meta_box( 'turf_bots_category', __( 'Category', 'turf-stats' ), function () use ( $days ) {
 		turf_bots_render_simple_breakdown( turf_bots_get_category_breakdown( $days ), 'turf_bots_category_label' );
 	}, $hook, 'turf_bots_compact' );
@@ -113,13 +117,93 @@ function turf_bots_render_suspect_breakdown( $days ) {
 	turf_render_breakdown_rows( turf_get_suspect_breakdown( $days ), 'strval', 10 );
 }
 
+/**
+ * AI bot hits per AI category for the period, plus the visits that came from
+ * an AI assistant (the "AI assistants" source on the Statistics page) - so
+ * what AI companies take from the site can be set against what they send
+ * back.
+ *
+ * @return array{categories: array<string,int>, crawls: int, visits: int}
+ */
+function turf_bots_get_ai_summary( $days ) {
+	global $wpdb;
+	$table      = turf_bots_table();
+	$categories = turf_ai_bot_categories();
+	$in         = implode( ', ', array_fill( 0, count( $categories ), '%s' ) );
+
+	list( $where_sql, $date_params ) = turf_period_where_sql( $days, 'visited_at' );
+
+	$rows = $wpdb->get_results( $wpdb->prepare(
+		"SELECT bot_category AS label, COUNT(*) AS total FROM $table WHERE bot_category IN ($in) $where_sql GROUP BY bot_category",
+		array_merge( $categories, $date_params )
+	), OBJECT_K );
+
+	$counts = array();
+	foreach ( $categories as $category ) {
+		if ( isset( $rows[ $category ] ) ) {
+			$counts[ $category ] = (int) $rows[ $category ]->total;
+		}
+	}
+
+	$visits = 0;
+	foreach ( turf_get_referrer_breakdown( $days ) as $row ) {
+		if ( 'ai' === $row->label ) {
+			$visits = (int) $row->views;
+		}
+	}
+
+	return array(
+		'categories' => $counts,
+		'crawls'     => array_sum( $counts ),
+		'visits'     => $visits,
+	);
+}
+
+function turf_bots_render_ai_summary( $days ) {
+	$summary = turf_bots_get_ai_summary( $days );
+
+	if ( ! $summary['crawls'] && ! $summary['visits'] ) {
+		echo '<p>' . esc_html__( 'No AI crawlers or visitors from AI assistants for this period.', 'turf-stats' ) . '</p>';
+		return;
+	}
+
+	echo '<p class="description">' . esc_html__( 'AI bots in three kinds: fetched live because someone asked an assistant about a page, crawled for an AI search index, or crawled to train models. Set against the visits AI assistants sent to the site.', 'turf-stats' ) . '</p>';
+
+	$rows = array();
+	foreach ( $summary['categories'] as $category => $total ) {
+		$rows[] = (object) array( 'label' => $category, 'total' => $total );
+	}
+	turf_bots_render_simple_breakdown( $rows, 'turf_bots_category_label' );
+
+	if ( $summary['visits'] > 0 ) {
+		$ratio = sprintf(
+			/* translators: 1: number of AI bot hits, 2: number of visits from AI assistants, 3: hits per visit */
+			__( '%1$s AI crawls against %2$s visits from AI assistants: %3$s crawls per visit.', 'turf-stats' ),
+			number_format_i18n( $summary['crawls'] ),
+			number_format_i18n( $summary['visits'] ),
+			number_format_i18n( $summary['crawls'] / $summary['visits'], $summary['crawls'] / $summary['visits'] < 10 ? 1 : 0 )
+		);
+	} else {
+		$ratio = sprintf(
+			/* translators: %s: number of AI bot hits */
+			__( '%s AI crawls, and no visits from AI assistants.', 'turf-stats' ),
+			number_format_i18n( $summary['crawls'] )
+		);
+	}
+
+	echo '<p><strong>' . esc_html( $ratio ) . '</strong></p>';
+}
+
 function turf_bots_category_label( $category ) {
 	$labels = array(
-		'llm'    => __( 'LLMs / AI', 'turf-stats' ),
-		'search' => __( 'Search engines', 'turf-stats' ),
-		'social' => __( 'Social media', 'turf-stats' ),
-		'seo'    => __( 'SEO tools', 'turf-stats' ),
-		'other'  => __( 'Other bots', 'turf-stats' ),
+		'ai-user'     => __( 'AI: fetched for a user', 'turf-stats' ),
+		'ai-search'   => __( 'AI: search crawlers', 'turf-stats' ),
+		'ai-training' => __( 'AI: training crawlers', 'turf-stats' ),
+		'llm'         => __( 'AI: other', 'turf-stats' ),
+		'search'      => __( 'Search engines', 'turf-stats' ),
+		'social'      => __( 'Social media', 'turf-stats' ),
+		'seo'         => __( 'SEO tools', 'turf-stats' ),
+		'other'       => __( 'Other bots', 'turf-stats' ),
 	);
 
 	return $labels[ $category ] ?? $category;

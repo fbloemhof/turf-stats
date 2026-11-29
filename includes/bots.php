@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TURF_BOTS_DB_VERSION', '1.1' );
+define( 'TURF_BOTS_DB_VERSION', '1.2' );
 
 function turf_bots_table() {
 	global $wpdb;
@@ -62,6 +62,9 @@ function turf_bots_install() {
 		hits INT UNSIGNED NOT NULL DEFAULT 0,
 		PRIMARY KEY  (day, agent_hash)
 	) $charset_collate;" );
+
+	// 1.2: the single 'llm' category is split into ai-user/ai-search/ai-training.
+	turf_bots_split_llm_category();
 
 	update_option( 'turf_bots_db_version', TURF_BOTS_DB_VERSION );
 }
@@ -134,39 +137,64 @@ add_action( 'turf_prune_old_events', 'turf_trim_other_bot_agents' );
 
 /**
  * Known bot/crawler signatures, grouped by category. Filterable - this
- * space moves fast (new LLM crawlers show up regularly), so sites can add
+ * space moves fast (new AI crawlers show up regularly), so sites can add
  * to or override this list without waiting for a Turf update. Checked in
- * category order, so a more specific signature (e.g. "Applebot-Extended"
- * under llm) must come before a substring-overlapping general one (e.g.
- * "Applebot" under search) - it does, since llm is checked first below.
+ * category order with a case-insensitive substring match, so a more specific
+ * signature must come before an overlapping general one: "MistralAI-User"
+ * (ai-user) before "MistralAI" (ai-training), "Applebot-Extended"
+ * (ai-training) before "Applebot" (search).
+ *
+ * AI bots come in three kinds, because a robots.txt or firewall policy
+ * usually treats them differently:
+ * - ai-user: fetches a page live because a person asked an assistant about
+ *   it (ChatGPT-User) - closest to a visit;
+ * - ai-search: builds the index an AI answer engine searches (OAI-SearchBot);
+ * - ai-training: collects text to train models on (GPTBot, CCBot).
+ * Rows recorded before 1.35 have the single category 'llm'; known names are
+ * moved to the new categories on update (turf_bots_split_llm_category()),
+ * signatures added through the filter under 'llm' keep that category.
  */
 function turf_bot_signatures() {
 	return apply_filters( 'turf_bot_signatures', array(
-		'llm'    => array(
+		'ai-user'     => array(
+			'ChatGPT-User'         => 'ChatGPT-User (OpenAI)',
+			'Perplexity-User'      => 'Perplexity-User',
+			'Claude-User'          => 'Claude-User (Anthropic)',
+			'MistralAI-User'       => 'MistralAI-User',
+			'Meta-ExternalFetcher' => 'Meta-ExternalFetcher (Meta AI)',
+		),
+		'ai-search'   => array(
+			'OAI-SearchBot'    => 'OAI-SearchBot (OpenAI)',
+			'PerplexityBot'    => 'PerplexityBot',
+			'Claude-SearchBot' => 'Claude-SearchBot (Anthropic)',
+			'YouBot'           => 'You.com',
+			'ExaSearchBot'     => 'ExaSearchBot (Exa)',
+			'Amzn-SearchBot'   => 'Amzn-SearchBot (Amazon)',
+			'KeenableBot'      => 'KeenableBot',
+			'RiverBot'         => 'RiverBot',
+			'ibou-search'      => 'ibou',
+			'IbouBot'          => 'ibou',
+			'DuckAssistBot'    => 'DuckAssistBot (DuckDuckGo)',
+		),
+		'ai-training' => array(
 			'GPTBot'             => 'GPTBot (OpenAI)',
-			'ChatGPT-User'       => 'ChatGPT-User (OpenAI)',
-			'OAI-SearchBot'      => 'OAI-SearchBot (OpenAI)',
 			'ClaudeBot'          => 'ClaudeBot (Anthropic)',
 			'Claude-Web'         => 'Claude-Web (Anthropic)',
 			'anthropic-ai'       => 'Anthropic AI',
 			'Google-Extended'    => 'Google-Extended (AI training)',
-			'PerplexityBot'      => 'PerplexityBot',
-			'Perplexity-User'    => 'Perplexity-User',
 			'CCBot'              => 'CCBot (Common Crawl)',
 			'Bytespider'         => 'Bytespider (ByteDance)',
 			'Amazonbot'          => 'Amazonbot',
 			'meta-externalagent' => 'Meta AI',
-			'Meta-ExternalAgent' => 'Meta AI',
 			'Applebot-Extended'  => 'Applebot-Extended (Apple AI)',
 			'Diffbot'            => 'Diffbot',
-			'YouBot'             => 'You.com',
 			'cohere-ai'          => 'Cohere AI',
 			'MistralAI'          => 'Mistral AI',
 			'Timpibot'           => 'Timpibot',
 			'ImagesiftBot'       => 'ImagesiftBot',
 			'omgili'             => 'Omgili (AI data)',
 		),
-		'search' => array(
+		'search'      => array(
 			'Googlebot'   => 'Googlebot',
 			'GoogleOther' => 'GoogleOther',
 			'bingbot'     => 'Bingbot',
@@ -177,7 +205,7 @@ function turf_bot_signatures() {
 			'Sogou'       => 'Sogou',
 			'Applebot'    => 'Applebot',
 		),
-		'social' => array(
+		'social'      => array(
 			'facebookexternalhit' => 'Facebook (linkpreview)',
 			'Twitterbot'          => 'Twitterbot / X',
 			'LinkedInBot'         => 'LinkedInBot',
@@ -186,7 +214,7 @@ function turf_bot_signatures() {
 			'Slackbot'            => 'Slackbot',
 			'Discordbot'          => 'Discordbot',
 		),
-		'seo'    => array(
+		'seo'         => array(
 			'AhrefsBot'  => 'AhrefsBot',
 			'SemrushBot' => 'SemrushBot',
 			'MJ12bot'    => 'MJ12bot',
@@ -197,7 +225,41 @@ function turf_bot_signatures() {
 }
 
 /**
- * Returns array('name' => ..., 'category' => 'llm'|'search'|'social'|'seo'|'other')
+ * The AI bot categories, including the pre-1.35 catch-all 'llm'.
+ *
+ * @return string[]
+ */
+function turf_ai_bot_categories() {
+	return array( 'ai-user', 'ai-search', 'ai-training', 'llm' );
+}
+
+/**
+ * One-off on update to 1.2 of the bots table: rows stored under the old
+ * single 'llm' category move to ai-user/ai-search/ai-training by their
+ * stored bot name (the label from turf_bot_signatures()). Names that are not
+ * in the list (added through the filter) stay 'llm'.
+ */
+function turf_bots_split_llm_category() {
+	global $wpdb;
+	$table = turf_bots_table();
+
+	foreach ( turf_bot_signatures() as $category => $bots ) {
+		if ( ! in_array( $category, array( 'ai-user', 'ai-search', 'ai-training' ), true ) ) {
+			continue;
+		}
+
+		foreach ( array_unique( array_values( $bots ) ) as $label ) {
+			$wpdb->query( $wpdb->prepare(
+				"UPDATE $table SET bot_category = %s WHERE bot_category = 'llm' AND bot_name = %s",
+				$category,
+				$label
+			) );
+		}
+	}
+}
+
+/**
+ * Returns array('name' => ..., 'category' => 'ai-user'|'ai-search'|'ai-training'|'search'|'social'|'seo'|'other')
  * or null if the user-agent doesn't look like a bot at all.
  */
 function turf_classify_bot( $user_agent ) {
