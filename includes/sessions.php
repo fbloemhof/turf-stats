@@ -277,6 +277,87 @@ function turf_session_sample_notice( $days ) {
 }
 
 /**
+ * The period's session steps summed per (page, next page) - the one heavy
+ * query behind page stats, visitor routes and page flow, run at most once
+ * per request and period. next_key is '' at the end of a visit. Each row:
+ * array( page_key, next_key, views, landings, bounces, session_seconds,
+ * start_day ), where landings/bounces count the steps that started a visit,
+ * session_seconds the duration of visits that ended there, and start_day
+ * (site timezone, 'Y-m-d') the day those visits started - '' on rows that
+ * aren't the end of a visit. Splitting the end-of-visit rows by day is what
+ * lets the per-day time/visit chart come from this same query.
+ *
+ * @return array[]
+ */
+function turf_session_pairs( $days ) {
+	static $memo = array();
+
+	if ( isset( $memo[ $days ] ) ) {
+		return $memo[ $days ];
+	}
+
+	$pairs = array();
+
+	if ( turf_sessions_in_sql() ) {
+		// The site's current UTC offset; a DST change inside the period shifts
+		// visits within an hour of midnight by one day at most.
+		$offset = wp_timezone()->getOffset( new DateTime( 'now', new DateTimeZone( 'UTC' ) ) );
+
+		$rows = turf_session_sql_results(
+			$days,
+			"SELECT page_key, COALESCE( next_key, '' ) AS next_key,
+				CASE WHEN pos = len THEN DATE( sess_start + INTERVAL %d SECOND ) ELSE '' END AS start_day,
+				COUNT(*) AS views,
+				SUM( pos = 1 ) AS landings,
+				SUM( pos = 1 AND len = 1 ) AS bounces,
+				SUM( CASE WHEN pos = len THEN TIMESTAMPDIFF( SECOND, sess_start, viewed_at ) + COALESCE( duration_seconds, 0 ) ELSE 0 END ) AS session_seconds
+			FROM turf_steps
+			GROUP BY page_key, next_key, start_day",
+			array( $offset )
+		);
+
+		foreach ( $rows as $row ) {
+			$pairs[] = array( (string) $row->page_key, (string) $row->next_key, (int) $row->views, (int) $row->landings, (int) $row->bounces, (int) $row->session_seconds, (string) $row->start_day );
+		}
+	} else {
+		$index = array();
+		$tz    = wp_timezone();
+
+		foreach ( turf_session_php_sessions( $days ) as $session ) {
+			$count = count( $session );
+			$day   = ( new DateTime( '@' . $session[0]['time'] ) )->setTimezone( $tz )->format( 'Y-m-d' );
+
+			foreach ( $session as $i => $step ) {
+				$next  = isset( $session[ $i + 1 ] ) ? $session[ $i + 1 ]['key'] : '';
+				$start = ( $i === $count - 1 ) ? $day : '';
+				$id    = $step['key'] . "\n" . $next . "\n" . $start;
+
+				if ( ! isset( $index[ $id ] ) ) {
+					$index[ $id ] = array( $step['key'], $next, 0, 0, 0, 0, $start );
+				}
+
+				++$index[ $id ][2];
+
+				if ( 0 === $i ) {
+					++$index[ $id ][3];
+					$index[ $id ][4] += ( 1 === $count ) ? 1 : 0;
+				}
+
+				if ( $i === $count - 1 ) {
+					$index[ $id ][5] += ( $step['time'] - $session[0]['time'] ) + $step['duration'];
+				}
+			}
+		}
+
+		$pairs = array_values( $index );
+	}
+
+	$memo[ $days ] = $pairs;
+
+	return $pairs;
+}
+
+/**
  * Per page, for the period's sessions: views within sessions, landings (the
  * first page of a session), bounces (landings of one-page sessions), exits
  * (the last page of a session) and session_seconds (summed duration of the
@@ -289,55 +370,19 @@ function turf_session_sample_notice( $days ) {
 function turf_get_session_page_stats( $days ) {
 	return turf_stats_cached( array( 'session_page_stats', $days, turf_sessions_in_sql() ), function () use ( $days ) {
 		$stats = array();
-		$empty = array( 'views' => 0, 'landings' => 0, 'bounces' => 0, 'exits' => 0, 'session_seconds' => 0 );
 
-		if ( turf_sessions_in_sql() ) {
-			$rows = turf_session_sql_results(
-				$days,
-				'SELECT page_key,
-					COUNT(*) AS views,
-					SUM( pos = 1 ) AS landings,
-					SUM( pos = 1 AND len = 1 ) AS bounces,
-					SUM( pos = len ) AS exits,
-					SUM( CASE WHEN pos = len THEN TIMESTAMPDIFF( SECOND, sess_start, viewed_at ) + COALESCE( duration_seconds, 0 ) ELSE 0 END ) AS session_seconds
-				FROM turf_steps
-				GROUP BY page_key'
-			);
+		foreach ( turf_session_pairs( $days ) as $pair ) {
+			list( $key, $next, $views, $landings, $bounces, $seconds ) = $pair;
 
-			foreach ( $rows as $row ) {
-				$stats[ (string) $row->page_key ] = array(
-					'views'           => (int) $row->views,
-					'landings'        => (int) $row->landings,
-					'bounces'         => (int) $row->bounces,
-					'exits'           => (int) $row->exits,
-					'session_seconds' => (int) $row->session_seconds,
-				);
+			if ( ! isset( $stats[ $key ] ) ) {
+				$stats[ $key ] = array( 'views' => 0, 'landings' => 0, 'bounces' => 0, 'exits' => 0, 'session_seconds' => 0 );
 			}
 
-			return $stats;
-		}
-
-		foreach ( turf_session_php_sessions( $days ) as $session ) {
-			$count = count( $session );
-
-			foreach ( $session as $i => $step ) {
-				if ( ! isset( $stats[ $step['key'] ] ) ) {
-					$stats[ $step['key'] ] = $empty;
-				}
-
-				++$stats[ $step['key'] ]['views'];
-			}
-
-			$first = $session[0]['key'];
-			$last  = $session[ $count - 1 ];
-
-			++$stats[ $first ]['landings'];
-			++$stats[ $last['key'] ]['exits'];
-			$stats[ $last['key'] ]['session_seconds'] += ( $last['time'] - $session[0]['time'] ) + $last['duration'];
-
-			if ( 1 === $count ) {
-				++$stats[ $first ]['bounces'];
-			}
+			$stats[ $key ]['views']           += $views;
+			$stats[ $key ]['landings']        += $landings;
+			$stats[ $key ]['bounces']         += $bounces;
+			$stats[ $key ]['exits']           += '' === $next ? $views : 0;
+			$stats[ $key ]['session_seconds'] += $seconds;
 		}
 
 		return $stats;
@@ -451,40 +496,19 @@ function turf_session_is_page_key( $key ) {
  */
 function turf_get_top_transitions( $days, $limit = 10 ) {
 	$pairs = turf_stats_cached( array( 'session_transitions', $days, $limit, turf_sessions_in_sql() ), function () use ( $days, $limit ) {
-		if ( turf_sessions_in_sql() ) {
-			$rows = turf_session_sql_results(
-				$days,
-				'SELECT page_key AS from_key, next_key AS to_key, COUNT(*) AS n
-				FROM turf_steps
-				WHERE next_key IS NOT NULL
-				GROUP BY page_key, next_key
-				ORDER BY n DESC
-				LIMIT %d',
-				array( $limit )
-			);
+		$pairs = array();
 
-			return array_map( function ( $row ) {
-				return array( (string) $row->from_key, (string) $row->to_key, (int) $row->n );
-			}, $rows );
-		}
-
-		$counts = array();
-		foreach ( turf_session_php_sessions( $days ) as $session ) {
-			for ( $i = 0; $i < count( $session ) - 1; $i++ ) {
-				$pair            = $session[ $i ]['key'] . "\n" . $session[ $i + 1 ]['key'];
-				$counts[ $pair ] = ( $counts[ $pair ] ?? 0 ) + 1;
+		foreach ( turf_session_pairs( $days ) as $pair ) {
+			if ( '' !== $pair[1] ) {
+				$pairs[] = array( $pair[0], $pair[1], $pair[2] );
 			}
 		}
 
-		arsort( $counts );
+		usort( $pairs, function ( $a, $b ) {
+			return $b[2] - $a[2];
+		} );
 
-		$pairs = array();
-		foreach ( array_slice( $counts, 0, $limit, true ) as $pair => $n ) {
-			list( $from, $to ) = explode( "\n", $pair );
-			$pairs[]           = array( $from, $to, $n );
-		}
-
-		return $pairs;
+		return array_slice( $pairs, 0, $limit );
 	} );
 
 	return array_map( function ( $pair ) {
@@ -506,38 +530,19 @@ function turf_get_page_flow( $days, $page_key, $limit = 10 ) {
 	return turf_stats_cached( array( 'session_page_flow', $days, $page_key, $limit, turf_sessions_in_sql() ), function () use ( $days, $page_key, $limit ) {
 		$flow = array( 'prev' => array(), 'next' => array() );
 
-		if ( turf_sessions_in_sql() ) {
-			foreach ( array( 'prev' => 'prev_key', 'next' => 'next_key' ) as $side => $column ) {
-				$rows = turf_session_sql_results(
-					$days,
-					"SELECT COALESCE( $column, '' ) AS k, COUNT(*) AS n
-					FROM turf_steps
-					WHERE page_key = %s
-					GROUP BY k
-					ORDER BY n DESC
-					LIMIT %d",
-					array( $page_key, $limit )
-				);
+		foreach ( turf_session_pairs( $days ) as $pair ) {
+			list( $key, $next, $views, $landings ) = $pair;
 
-				foreach ( $rows as $row ) {
-					$flow[ $side ][ (string) $row->k ] = (int) $row->n;
+			if ( $key === $page_key ) {
+				$flow['next'][ $next ] = ( $flow['next'][ $next ] ?? 0 ) + $views;
+
+				if ( $landings ) {
+					$flow['prev'][''] = ( $flow['prev'][''] ?? 0 ) + $landings;
 				}
 			}
 
-			return $flow;
-		}
-
-		foreach ( turf_session_php_sessions( $days ) as $session ) {
-			foreach ( $session as $i => $step ) {
-				if ( $step['key'] !== $page_key ) {
-					continue;
-				}
-
-				$prev = $i > 0 ? $session[ $i - 1 ]['key'] : '';
-				$next = isset( $session[ $i + 1 ] ) ? $session[ $i + 1 ]['key'] : '';
-
-				$flow['prev'][ $prev ] = ( $flow['prev'][ $prev ] ?? 0 ) + 1;
-				$flow['next'][ $next ] = ( $flow['next'][ $next ] ?? 0 ) + 1;
+			if ( $next === $page_key ) {
+				$flow['prev'][ $key ] = ( $flow['prev'][ $key ] ?? 0 ) + $views;
 			}
 		}
 
@@ -569,39 +574,17 @@ function turf_get_daily_session_duration_series( $days ) {
 	return turf_stats_cached( array( 'daily_session_duration_series', $days, turf_sessions_in_sql() ), function () use ( $days, $dates ) {
 		$totals = array(); // date (site timezone) => array( $sum_seconds, $session_count )
 
-		if ( turf_sessions_in_sql() ) {
-			// The site's current UTC offset; a DST change inside the period
-			// shifts sessions within an hour of midnight by one day at most.
-			$offset = wp_timezone()->getOffset( new DateTime( 'now', new DateTimeZone( 'UTC' ) ) );
-
-			$rows = turf_session_sql_results(
-				$days,
-				'SELECT DATE( sess_start + INTERVAL %d SECOND ) AS day, COUNT(*) AS sessions,
-					SUM( TIMESTAMPDIFF( SECOND, sess_start, viewed_at ) + COALESCE( duration_seconds, 0 ) ) AS seconds
-				FROM turf_steps
-				WHERE pos = len
-				GROUP BY day',
-				array( $offset )
-			);
-
-			foreach ( $rows as $row ) {
-				$totals[ $row->day ] = array( (int) $row->seconds, (int) $row->sessions );
+		foreach ( turf_session_pairs( $days ) as $pair ) {
+			if ( '' === $pair[6] ) {
+				continue;
 			}
-		} else {
-			$tz = wp_timezone();
 
-			foreach ( turf_session_php_sessions( $days ) as $session ) {
-				$first = $session[0];
-				$last  = $session[ count( $session ) - 1 ];
-				$day   = ( new DateTime( '@' . $first['time'] ) )->setTimezone( $tz )->format( 'Y-m-d' );
-
-				if ( ! isset( $totals[ $day ] ) ) {
-					$totals[ $day ] = array( 0, 0 );
-				}
-
-				$totals[ $day ][0] += ( $last['time'] - $first['time'] ) + $last['duration'];
-				++$totals[ $day ][1];
+			if ( ! isset( $totals[ $pair[6] ] ) ) {
+				$totals[ $pair[6] ] = array( 0, 0 );
 			}
+
+			$totals[ $pair[6] ][0] += $pair[5];
+			$totals[ $pair[6] ][1] += $pair[2]; // Every end-of-visit row is one visit.
 		}
 
 		$daily = array();
