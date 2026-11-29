@@ -72,6 +72,7 @@ foreach ( array(
 	'turf_woo_db_version',
 	'turf_daily_totals_db_version',
 	'turf_retention_months',
+	'turf_retention_grace_until',
 	'turf_remove_data_on_uninstall',
 	'turf_suspect_last_day',
 	'turf_funnels_definition',

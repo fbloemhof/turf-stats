@@ -29,11 +29,74 @@ define( 'TURF_DAILY_TOTALS_DB_VERSION', '1.0' );
  * never saved. 0 disables pruning entirely. Filterable.
  */
 function turf_retention_months() {
-	$saved  = get_option( 'turf_retention_months', '' );
-	$months = '' === $saved ? TURF_RETENTION_DEFAULT_MONTHS : (int) $saved;
+	$saved = get_option( 'turf_retention_months', '' );
+
+	if ( '' !== $saved ) {
+		$months = (int) $saved;
+	} elseif ( turf_retention_grace_until() > time() ) {
+		$months = 18; // The term before 1.35, during the grace period.
+	} else {
+		$months = TURF_RETENTION_DEFAULT_MONTHS;
+	}
 
 	return (int) apply_filters( 'turf_retention_months', $months );
 }
+
+/**
+ * Until when an existing site keeps the old 18-month term. Up to 1.34 raw
+ * rows were kept 18 months; a site updating with views older than 13 months
+ * would otherwise lose them on the first daily run, before anyone could set
+ * a longer term. Such a site gets 30 days (with a notice on the Turf pages)
+ * unless a term is saved on the Settings page. Decided once, on the first
+ * request after the update; 0 means no grace period.
+ */
+function turf_retention_grace_until() {
+	$until = get_option( 'turf_retention_grace_until', '' );
+
+	if ( '' !== $until ) {
+		return (int) $until;
+	}
+
+	global $wpdb;
+	$table  = turf_table();
+	$oldest = $wpdb->get_var( "SELECT MIN(viewed_at) FROM $table" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own-prefix table.
+	$limit  = gmdate( 'Y-m-d H:i:s', strtotime( '-' . TURF_RETENTION_DEFAULT_MONTHS . ' months' ) );
+	$until  = ( $oldest && $oldest < $limit ) ? time() + 30 * DAY_IN_SECONDS : 0;
+
+	update_option( 'turf_retention_grace_until', (string) $until, false );
+
+	return $until;
+}
+
+/**
+ * Notice on Turf's own admin pages while the grace period runs.
+ */
+function turf_retention_grace_notice() {
+	$screen = get_current_screen();
+
+	if ( ! $screen || false === strpos( (string) $screen->id, 'turf-' ) ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'manage_options' ) || '' !== get_option( 'turf_retention_months', '' ) || has_filter( 'turf_retention_months' ) ) {
+		return;
+	}
+
+	$until = turf_retention_grace_until();
+
+	if ( $until <= time() ) {
+		return;
+	}
+
+	echo '<div class="notice notice-info"><p>' . esc_html( sprintf(
+		/* translators: 1: date, 2: admin menu name ("Statistics"), 3: "Settings" submenu */
+		__( 'Turf Stats now keeps visit details for 13 months instead of 18. From %1$s, older views are archived as daily totals and deleted, together with older clicks, 404s and searches. To keep them longer, set a term under %2$s > %3$s.', 'turf-stats' ),
+		wp_date( get_option( 'date_format' ), $until ),
+		__( 'Statistics', 'turf-stats' ),
+		__( 'Settings', 'turf-stats' )
+	) ) . '</p></div>';
+}
+add_action( 'admin_notices', 'turf_retention_grace_notice' );
 
 function turf_daily_totals_table() {
 	global $wpdb;
