@@ -557,12 +557,12 @@ function turf_is_own_host( $host ) {
 
 /**
  * Hostnames of AI assistants that link to the sites they cite. Matched as a
- * substring against the referrer host and, for visits without a referrer,
- * against utm_source: ChatGPT mostly sends no referrer at all, only
- * ?utm_source=chatgpt.com, so those visits would otherwise count as direct.
- * Checked before search engines and social media (gemini.google.com would
- * otherwise be a search engine, and "chatgpt.com" contains "t.co").
- * Filterable - new assistants show up regularly.
+ * whole host or a subdomain of it (see turf_referrer_host_matches()) against
+ * the referrer host and, for visits without a referrer, against utm_source:
+ * ChatGPT mostly sends no referrer at all, only ?utm_source=chatgpt.com, so
+ * those visits would otherwise count as direct. Checked before search
+ * engines and social media (gemini.google.com would otherwise be a search
+ * engine). Filterable - new assistants show up regularly.
  *
  * @return string[]
  */
@@ -583,25 +583,190 @@ function turf_ai_assistant_hosts() {
 }
 
 /**
+ * Bare utm_source names AI assistants (or the people sharing their answers)
+ * use instead of a hostname - "?utm_source=perplexity", "utm_source=copilot".
+ * Compared as the whole value, case-insensitively, and only for visits
+ * without a referrer, like the hostnames above. Filterable.
+ *
+ * @return string[]
+ */
+function turf_ai_assistant_utm_sources() {
+	return (array) apply_filters( 'turf_ai_assistant_utm_sources', array(
+		'chatgpt',
+		'openai',
+		'perplexity',
+		'claude',
+		'gemini',
+		'copilot',
+		'mistral',
+		'deepseek',
+		'grok',
+	) );
+}
+
+/**
+ * utm_medium values that mark a visit from an e-mail (a newsletter link
+ * carries no referrer, just like a push notification). Filterable.
+ *
+ * @return string[]
+ */
+function turf_email_utm_mediums() {
+	return (array) apply_filters( 'turf_email_utm_mediums', array( 'email', 'e-mail', 'newsletter' ) );
+}
+
+/**
+ * Android app referrers (android-app://<package>, stored as the package name)
+ * with a fixed source bucket. Checked before the host rules below, because a
+ * package name reads like a reversed hostname: "com.google.android.gm" (the
+ * Gmail app) would otherwise match "google." and count as a search engine.
+ * Packages not listed here fall through to the host rules, then "other".
+ * Filterable.
+ *
+ * @return array<string,string> package name => bucket
+ */
+function turf_referrer_app_buckets() {
+	return (array) apply_filters( 'turf_referrer_app_buckets', array(
+		'com.google.android.gm'                   => 'email',
+		'com.google.android.gm.lite'              => 'email',
+		'com.microsoft.office.outlook'            => 'email',
+		'com.yahoo.mobile.client.android.mail'    => 'email',
+		'ch.protonmail.android'                   => 'email',
+		'com.samsung.android.email.provider'      => 'email',
+		'com.google.android.googlequicksearchbox' => 'zoekmachine',
+		'com.google.android.apps.magazines'       => 'zoekmachine',
+		'com.google.android.gms'                  => 'zoekmachine',
+		'com.duckduckgo.mobile.android'           => 'zoekmachine',
+		'com.facebook.katana'                     => 'social',
+		'com.facebook.lite'                       => 'social',
+		'com.facebook.orca'                       => 'social',
+		'com.instagram.android'                   => 'social',
+		'com.twitter.android'                     => 'social',
+		'com.whatsapp'                            => 'social',
+		'com.linkedin.android'                    => 'social',
+		'com.pinterest'                           => 'social',
+		'com.snapchat.android'                    => 'social',
+		'com.google.android.youtube'              => 'social',
+		'com.reddit.frontpage'                    => 'social',
+		'org.telegram.messenger'                  => 'social',
+	) );
+}
+
+/**
+ * Ordered host rules for the e-mail, search engine and social buckets. Each
+ * rule is array( bucket, match, needle ), where match is:
+ * - 'domain': the host is the needle or a subdomain of it. "x.com" matches
+ *   x.com and www.x.com, not fox.com; "t.co" matches t.co, not qwant.com.
+ * - 'brand': the needle is a host label plus its dot ("google."), matched at
+ *   the start of the host or after a dot - google.nl, www.google.co.uk and
+ *   news.google.com, not mygoogle.example.
+ * The first matching rule wins, so the e-mail rules (mail.yahoo.com) come
+ * before the search rules (yahoo.). Shared by turf_classify_referrer() and
+ * the SQL in turf_referrer_case_sql(), so both always agree. Filterable.
+ *
+ * @return array[]
+ */
+function turf_referrer_host_rules() {
+	$rules = array();
+
+	$lists = array(
+		'email'       => array(
+			'brand'  => array( 'mail.', 'webmail.', 'outlook.' ),
+			'domain' => array( 'mail.yahoo.com', 'mail.proton.me', 'mail.aol.com' ),
+		),
+		'zoekmachine' => array(
+			'brand'  => array( 'google.', 'bing.', 'duckduckgo.', 'yahoo.', 'ecosia.', 'startpage.', 'qwant.', 'baidu.', 'yandex.', 'kagi.', 'seznam.', 'naver.', 'mojeek.' ),
+			'domain' => array( 'search.brave.com', 'privacywall.org', 'msn.com', 'ask.com', 'sogou.com', 'so.com' ),
+		),
+		'social'      => array(
+			'brand'  => array( 'facebook.', 'instagram.', 'twitter.', 'linkedin.', 'pinterest.', 'whatsapp.', 'reddit.', 'youtube.', 'tiktok.' ),
+			'domain' => array( 'x.com', 't.co', 'lnkd.in', 'threads.net', 'bsky.app' ),
+		),
+	);
+
+	foreach ( $lists as $bucket => $by_match ) {
+		foreach ( $by_match as $match => $needles ) {
+			foreach ( $needles as $needle ) {
+				$rules[] = array( $bucket, $match, $needle );
+			}
+		}
+	}
+
+	return (array) apply_filters( 'turf_referrer_host_rules', $rules );
+}
+
+/**
+ * Whether $host matches one rule from turf_referrer_host_rules() ('domain' or
+ * 'brand', see there). Case-insensitive.
+ */
+function turf_referrer_host_matches( $host, $match, $needle ) {
+	$host   = strtolower( (string) $host );
+	$needle = strtolower( (string) $needle );
+
+	if ( '' === $host || '' === $needle ) {
+		return false;
+	}
+
+	if ( 'brand' === $match ) {
+		return 0 === strpos( $host, $needle ) || false !== strpos( $host, '.' . $needle );
+	}
+
+	return $host === $needle || substr( $host, -strlen( $needle ) - 1 ) === '.' . $needle;
+}
+
+/**
+ * Whether a utm_source value names an AI assistant: one of its hostnames
+ * (or a subdomain of one), or one of the bare names in
+ * turf_ai_assistant_utm_sources().
+ */
+function turf_is_ai_utm_source( $utm_source ) {
+	if ( '' === (string) $utm_source ) {
+		return false;
+	}
+
+	foreach ( turf_ai_assistant_hosts() as $ai_host ) {
+		if ( turf_referrer_host_matches( $utm_source, 'domain', $ai_host ) ) {
+			return true;
+		}
+	}
+
+	foreach ( turf_ai_assistant_utm_sources() as $name ) {
+		if ( 0 === strcasecmp( $utm_source, $name ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
  * Hostname -> traffic-source bucket, for the admin "Herkomst" breakdown.
  * A utm_medium of "push" wins over the referrer: a page opened from a push
  * notification has no referrer at all, so it would otherwise look "direct".
- * An AI assistant (turf_ai_assistant_hosts()) is recognized by its referrer,
- * or by utm_source when there is no referrer.
+ * The same goes for a utm_medium of "email"/"newsletter". An AI assistant
+ * (turf_ai_assistant_hosts()) is recognized by its referrer, or by utm_source
+ * when there is no referrer. Keep in sync with turf_referrer_case_sql().
  */
 function turf_classify_referrer( $host, $utm_medium = '', $utm_source = '' ) {
+	$host = strtolower( (string) $host );
+
 	if ( 0 === strcasecmp( $utm_medium, 'push' ) ) {
 		return 'push';
 	}
 
-	foreach ( turf_ai_assistant_hosts() as $needle ) {
-		if ( false !== stripos( $host, $needle ) || ( '' === $host && false !== stripos( $utm_source, $needle ) ) ) {
+	foreach ( turf_email_utm_mediums() as $medium ) {
+		if ( 0 === strcasecmp( $utm_medium, $medium ) ) {
+			return 'email';
+		}
+	}
+
+	foreach ( turf_ai_assistant_hosts() as $ai_host ) {
+		if ( turf_referrer_host_matches( $host, 'domain', $ai_host ) ) {
 			return 'ai';
 		}
 	}
 
 	if ( '' === $host ) {
-		return 'direct';
+		return turf_is_ai_utm_source( $utm_source ) ? 'ai' : 'direct';
 	}
 
 	if ( TURF_CONNECTOR_APP_SOURCE_MARKER === $host ) {
@@ -616,15 +781,15 @@ function turf_classify_referrer( $host, $utm_medium = '', $utm_source = '' ) {
 		return 'intern';
 	}
 
-	foreach ( array( 'google.', 'bing.', 'duckduckgo.', 'yahoo.', 'ecosia.', 'startpage.' ) as $needle ) {
-		if ( false !== stripos( $host, $needle ) ) {
-			return 'zoekmachine';
-		}
+	$apps = array_change_key_case( turf_referrer_app_buckets(), CASE_LOWER );
+
+	if ( isset( $apps[ $host ] ) ) {
+		return $apps[ $host ];
 	}
 
-	foreach ( array( 'facebook.', 'instagram.', 'x.com', 'twitter.', 'linkedin.', 'pinterest.', 't.co', 'whatsapp.' ) as $needle ) {
-		if ( false !== stripos( $host, $needle ) ) {
-			return 'social';
+	foreach ( turf_referrer_host_rules() as $rule ) {
+		if ( turf_referrer_host_matches( $host, $rule[1], $rule[2] ) ) {
+			return $rule[0];
 		}
 	}
 

@@ -1692,8 +1692,33 @@ function turf_referrer_host_label( $host ) {
 }
 
 /**
+ * SQL condition for one rule of turf_referrer_host_rules() ('domain' or
+ * 'brand') against $column - the SQL twin of turf_referrer_host_matches().
+ * The % signs are doubled because the result still goes through
+ * $wpdb->prepare() in the caller. $column is an internal literal.
+ */
+function turf_referrer_host_match_sql( $column, $match, $needle ) {
+	global $wpdb;
+
+	$needle = strtolower( (string) $needle );
+
+	if ( '' === $needle ) {
+		return '0';
+	}
+
+	$exact = esc_sql( $needle );
+	$like  = esc_sql( $wpdb->esc_like( $needle ) );
+
+	if ( 'brand' === $match ) {
+		return "( $column LIKE '{$like}%%' OR $column LIKE '%%.{$like}%%' )";
+	}
+
+	return "( $column = '{$exact}' OR $column LIKE '%%.{$like}' )";
+}
+
+/**
  * SQL CASE expression that buckets a referrer_host column into a traffic-
- * source label. Keep the substring lists in sync with the PHP equivalent,
+ * source label. Built from the same lists as the PHP equivalent,
  * turf_classify_referrer() - this exists separately so the
  * grouping/COUNT(DISTINCT ...) happens in SQL (matching how device_type and
  * browser breakdowns already work), not in PHP after the fact, where
@@ -1705,41 +1730,53 @@ function turf_referrer_case_sql( $column = 'v.referrer_host', $medium_column = '
 	$own_hosts = turf_own_host_variants();
 	$own_sql   = "'" . implode( "', '", array_map( 'esc_sql', $own_hosts ? $own_hosts : array( '' ) ) ) . "'";
 
-	$build_likes = function ( array $needles, $like_column = null ) use ( $column ) {
-		$like_column = $like_column ?? $column;
-		$conditions  = array();
-		foreach ( $needles as $needle ) {
-			// %% (not %) - this string still goes through $wpdb->prepare() by
-			// the caller for the date placeholder, which treats a lone % as
-			// the start of its own placeholder.
-			$conditions[] = "$like_column LIKE '%%" . esc_sql( $needle ) . "%%'";
-		}
-		return $conditions ? implode( ' OR ', $conditions ) : '0';
+	$in_list = function ( array $values ) {
+		$values = array_map( 'strtolower', array_map( 'strval', $values ) );
+		return $values ? "'" . implode( "', '", array_map( 'esc_sql', $values ) ) . "'" : "''";
 	};
 
-	$ai_hosts      = turf_ai_assistant_hosts();
-	$ai_sql        = $build_likes( $ai_hosts );
-	$ai_source_sql = $build_likes( $ai_hosts, $source_column );
-	$search_sql    = $build_likes( array( 'google.', 'bing.', 'duckduckgo.', 'yahoo.', 'ecosia.', 'startpage.' ) );
-	$social_sql    = $build_likes( array( 'facebook.', 'instagram.', 'x.com', 'twitter.', 'linkedin.', 'pinterest.', 't.co', 'whatsapp.' ) );
+	$ai_host_sql   = array();
+	$ai_source_sql = array();
+	foreach ( turf_ai_assistant_hosts() as $ai_host ) {
+		$ai_host_sql[]   = turf_referrer_host_match_sql( $column, 'domain', $ai_host );
+		$ai_source_sql[] = turf_referrer_host_match_sql( $source_column, 'domain', $ai_host );
+	}
+	$ai_source_sql[] = "$source_column IN (" . $in_list( turf_ai_assistant_utm_sources() ) . ')';
+	$ai_host_sql     = $ai_host_sql ? implode( ' OR ', $ai_host_sql ) : '0';
+	$ai_source_sql   = implode( ' OR ', $ai_source_sql );
+
+	$email_mediums = $in_list( turf_email_utm_mediums() );
+
+	// App packages first (see turf_referrer_app_buckets()), then the host rules
+	// in their own order - the first matching WHEN wins, like the PHP loop.
+	$rule_whens = '';
+	$by_bucket  = array();
+	foreach ( turf_referrer_app_buckets() as $package => $bucket ) {
+		$by_bucket[ $bucket ][] = $package;
+	}
+	foreach ( $by_bucket as $bucket => $packages ) {
+		$rule_whens .= "\n\t\tWHEN $column IN (" . $in_list( $packages ) . ") THEN '" . esc_sql( $bucket ) . "'";
+	}
+	foreach ( turf_referrer_host_rules() as $rule ) {
+		$rule_whens .= "\n\t\tWHEN " . turf_referrer_host_match_sql( $column, $rule[1], $rule[2] ) . " THEN '" . esc_sql( $rule[0] ) . "'";
+	}
 
 	$rest_marker      = esc_sql( TURF_REST_SOURCE_MARKER );
 	$connector_marker = esc_sql( TURF_CONNECTOR_APP_SOURCE_MARKER );
 
-	// Push first: a page opened from a push notification has no referrer, so
-	// without this it would land in 'direct' (see turf_classify_referrer()).
-	// Then AI assistants, before direct (ChatGPT sends only utm_source) and
-	// before search/social (gemini.google.com, "chatgpt.com" contains "t.co").
+	// Push and e-mail first: a page opened from a push notification or a
+	// newsletter has no referrer, so without this it would land in 'direct'
+	// (see turf_classify_referrer()). Then AI assistants, before direct
+	// (ChatGPT sends only utm_source) and before search (gemini.google.com).
 	return "CASE
 		WHEN $medium_column = 'push' THEN 'push'
-		WHEN $ai_sql THEN 'ai'
+		WHEN $medium_column IN ($email_mediums) THEN 'email'
+		WHEN $ai_host_sql THEN 'ai'
 		WHEN $column = '' AND ( $ai_source_sql ) THEN 'ai'
 		WHEN $column = '' THEN 'direct'
 		WHEN $column = '$connector_marker' THEN 'connector'
 		WHEN $column = '$rest_marker' THEN 'app'
-		WHEN $column IN ($own_sql) THEN 'intern'
-		WHEN $search_sql THEN 'zoekmachine'
-		WHEN $social_sql THEN 'social'
+		WHEN $column IN ($own_sql) THEN 'intern'$rule_whens
 		ELSE 'overig'
 	END";
 }
@@ -1776,6 +1813,7 @@ function turf_referrer_bucket_label( $bucket ) {
 		'push'        => __( 'Push notifications', 'turf-stats' ),
 		'direct'      => __( 'Direct', 'turf-stats' ),
 		'ai'          => __( 'AI assistants', 'turf-stats' ),
+		'email'       => __( 'E-mail', 'turf-stats' ),
 		// Filterable so a site running a specific connector plugin (see
 		// turf_connector_app_route_patterns()) can show that product's own
 		// name here instead of the generic default.
