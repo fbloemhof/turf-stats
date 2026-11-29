@@ -66,10 +66,14 @@ WordPress 6.0+, PHP 7.4+. No other plugins required.
 ### Acquisition
 
 - **Referrer / traffic source** — direct, internal, search engine, social,
-  push notification, or other, plus a "top referring sites" list. The bare and
-  `www.` spelling of your own domain both count as internal. Visits tagged
-  `utm_medium=push` count as push notifications (add `?utm_source=push&utm_medium=push`
-  to the URL your service worker opens).
+  AI assistant, e-mail, push notification, or other, plus a "top referring
+  sites" list. The bare and `www.` spelling of your own domain both count as
+  internal. Hosts are matched on whole labels (`t.co` matches `t.co`, not
+  `qwant.com`), Android app referrers such as the Gmail app have a fixed bucket,
+  and AI assistants are also recognized by `utm_source` alone (`chatgpt.com`,
+  `perplexity`, …). Visits tagged `utm_medium=push` count as push notifications
+  (add `?utm_source=push&utm_medium=push` to the URL your service worker opens);
+  `utm_medium=email` or `newsletter` counts as e-mail.
 - **UTM campaign parameters** (`utm_source`, `utm_medium`, `utm_campaign`).
 - **Outbound link tracking** — automatic, no markup needed anywhere: any
   `<a href="…">` pointing at a different hostname (`www.` ignored) is recorded with the full
@@ -77,6 +81,12 @@ WordPress 6.0+, PHP 7.4+. No other plugins required.
   `data-turf-click` on a link still takes priority, for sites that want to label
   specific links their own way; such a tagged link records its destination URL
   too (see the "Clicked link destinations" box).
+- **Redirects to other sites** — a post whose page redirects the visitor to
+  another site (e.g. a company profile that forwards to the company's own
+  website) never runs the tracking JS. Turf spots `wp_redirect()` to another host
+  from `template_redirect` on a trackable post and records a view plus a
+  `turf-redirect` click with the destination host. Report other redirects with
+  `do_action( 'turf_track_redirect', $post_id, $url )`.
 - **REST API views** — views that come in through `/wp-json/wp/v2/…` instead of
   a normal page load (e.g. a companion app), shown as their own "App / REST API"
   bucket. Only single-item `GET` requests count.
@@ -97,16 +107,27 @@ WordPress 6.0+, PHP 7.4+. No other plugins required.
 
 - **Search terms** — what visitors search for on the site's own front-end search,
   and how many results each query found, including a dedicated **zero-result**
-  view (a direct signal for missing content or a redirect worth adding).
-- **Visitor routes** — consecutive pageviews by the same visitor within a
-  30-minute window are chained into sessions and surfaced as the most common
-  "from this page, visitors went here next" transitions.
+  view (a direct signal for missing content or a redirect worth adding). Only
+  searches by visitors that ran the tracking JS within a day count, so bots
+  calling `/?s=…` directly stay out.
+- **Sessions** — consecutive pageviews by the same visitor within a 30-minute
+  window are chained into visits. On MySQL 8.0+ / MariaDB 10.2+ this happens in
+  SQL with window functions and covers every view of the period; older servers
+  fall back to at most `turf_session_row_limit` rows in PHP and the boxes say
+  they show a sample. REST/app views are left out.
+- **Visitor routes** — the most common "from this page, visitors went here
+  next" transitions.
 - **Bounce-rate proxy** — the share of sessions with exactly one pageview that
   never clicked onward (skipped for "All", where an unbounded history makes a
   single rate meaningless).
-- **Landing pages** — where visits begin (the first pageview of each session),
-  with a per-landing bounce rate. Reconstructed from the same sessions as
-  visitor routes (post/taxonomy landings only).
+- **Landing and exit pages** — where visits begin, with a per-landing bounce
+  rate, and where they end, with an exit rate.
+- **Page flow** — for one page: where visitors were just before it and where
+  they went next, including the start and end of the visit.
+- **Content groups** — views, share, landings, bounce and exits per section:
+  posts by post type, pages by their top-level page, archives with their post
+  type, or your own groups ("Recreatie: 31409, /wandelen/" — IDs include child
+  pages, `/…` is a path prefix).
 - **Peak-hours heatmap** — a 7×24 day/hour grid of when views actually happen, in
   the site's own local time.
 - **Trending content** — what's rising fastest right now (last 24h vs. the 24h
@@ -136,9 +157,11 @@ WordPress 6.0+, PHP 7.4+. No other plugins required.
 ### Bots & LLMs
 
 A separate page tracking how often crawlers visit and what they look at: search
-engines (Googlebot, Bingbot, …), AI/LLM crawlers (GPTBot, ClaudeBot,
-Google-Extended, PerplexityBot, CCBot, …), social link-preview bots, and SEO
-tools. Tracked server-side on every request — most bots, especially LLM
+engines (Googlebot, Bingbot, …), AI bots in three kinds — fetched live for a
+user (ChatGPT-User, Claude-User, …), AI search crawlers (OAI-SearchBot,
+PerplexityBot, Claude-SearchBot, …) and training crawlers (GPTBot, ClaudeBot,
+CCBot, …) — social link-preview bots, and SEO tools. An "AI crawlers and AI
+visitors" box sets the AI crawls against the visits AI assistants sent. Tracked server-side on every request — most bots, especially LLM
 crawlers, never run JavaScript, so the regular AJAX-based tracking can't see
 them — and kept completely separate from the human-visitor numbers (which
 already deliberately exclude bots). The signature list is filterable
@@ -189,10 +212,11 @@ wp turf-stats unflag-bots [--from=…] [--to=…]   # undo, restores view counts
 | Page | What's on it |
 |---|---|
 | **Statistics** | The core audience picture: overview chart, headline stat boxes, the compact device/browser/OS/language/country/referrer/UTM breakdowns (two columns), a cache-offload box, a peak-hours heatmap, and per-post-type/per-taxonomy tables. Defaults to "Today". |
-| **Analysis** | The deeper, diagnostic stats: landing pages, search terms (+ zero-result), search success (opened a result / searched again / went elsewhere / left, which results were opened, and which searches were refined into what), visitor routes, trending content, per-author stats, form submissions, and the WooCommerce funnel. Kept separate so Statistics doesn't become a wall of boxes. |
+| **Analysis** | The deeper, diagnostic stats: content groups, landing and exit pages, page flow, search terms (+ zero-result), search success (opened a result / searched again / went elsewhere / left, which results were opened, and which searches were refined into what), visitor routes, trending content, per-author stats, form submissions, and the WooCommerce funnel. Kept separate so Statistics doesn't become a wall of boxes. |
 | **Clicks** | Funnels, top `data-turf-click` keys, destinations of tagged links, plus an "Outbound links" breakdown (full destination URL + source page). |
-| **404s** | Top requested-but-missing paths, with the query-string parameter *names* (never values), how many hits look human (with an "All hits / Humans only" toggle), and a "Broken internal links" list of own pages that link to a missing URL. |
+| **404s** | Missing URLs grouped by cause (relative links without a scheme, standard files, scripts/styles/fonts, images, bot probes, old or missing pages), top requested-but-missing paths, with the query-string parameter *names* (never values), how many hits look human (with an "All hits / Humans only" toggle), and a "Broken internal links" list of own pages that link to a missing URL. |
 | **Bots & LLMs** | See above. |
+| **Settings** | Data retention term, and the CSV export of the daily totals that older views are archived as. |
 
 Blocks with no data for the selected period are hidden entirely on the
 Statistics and Analysis pages, rather than shown as empty placeholders.
@@ -329,12 +353,23 @@ is *method* (deduplication) versus real *loss* (ad-blockers, etc.).
 | `turf_suspect_min_daily_views` | `30` | Views on one day, all without engagement, above which a visitor is flagged (0 disables) |
 | `turf_visitor_country` | `''` | Supply a country code when Cloudflare's `CF-IPCountry` header isn't present |
 | `turf_session_gap_seconds` | 30 minutes | Gap between two pageviews that still counts as the same session |
-| `turf_session_row_limit` | 20000 | Max rows pulled into PHP for session reconstruction (bounce rate, routes, landing pages) |
+| `turf_session_row_limit` | 20000 | Max rows pulled into PHP for session reconstruction on database servers without window functions |
+| `turf_sessions_in_sql` | MySQL 8.0+ / MariaDB 10.2+ | Force sessions in SQL (`true`) or in PHP (`false`) |
+| `turf_content_groups` | groups from the Analysis page | Add or change content groups in code (parsed shape, see `includes/content-groups.php`) |
+| `turf_content_group` | default grouping | Final group label for a page key (`post:12`, `term:3`, `other:<type>:<path>`) |
 | `turf_list_max` | 50 | Max rows any in-box list fetches (the "Show more" toggle expands up to this) |
 | `turf_cache_environment` | Cloudflare / SiteGround auto-detection | Add/override the caching layers shown as detected on the cache-offload box |
 | `turf_referrer_app_labels` | see `includes/views-admin.php` | Android/iOS app package names mapped to friendly labels in the referrer list |
 | `turf_social_share_networks` | Facebook/X/WhatsApp/LinkedIn/email | Customize or add networks for `turf_social_share_links()` |
 | `turf_ai_assistant_hosts` | ChatGPT, Perplexity, Claude, Gemini, Copilot, … | Hosts counted as the "AI assistants" source, matched on the referrer or (without referrer) on `utm_source` |
+| `turf_ai_assistant_utm_sources` | `chatgpt`, `perplexity`, `claude`, `gemini`, `copilot`, … | Bare `utm_source` names that count as an AI assistant |
+| `turf_email_utm_mediums` | `email`, `e-mail`, `newsletter` | `utm_medium` values that count as e-mail |
+| `turf_referrer_host_rules` | see `includes/views.php` | Ordered e-mail/search/social host rules (`domain` or `brand` match) |
+| `turf_referrer_app_buckets` | Gmail, Outlook, Google app, Facebook, … | Android app package names with a fixed source bucket |
+| `turf_404s_path_cause` | see `turf_404s_path_cause()` | Cause group of a 404 path |
+| `turf_404s_file_extensions` | images, CSS/JS, fonts | 404 file types that never count as human without a JS view |
+| `turf_track_external_redirects` | `true` | Record redirects of trackable posts to another host |
+| `turf_retention_days_per_run` | `62` | Days of views archived and deleted per daily retention run |
 | `turf_404s_id_query_keys` | `p`, `page_id`, `attachment_id` | 404 parameters whose numeric value is stored (`/?p=123`) |
 | `turf_other_bot_agents_per_day` | `5` | User-agents of "Other bot" kept per day |
 | `turf_email_report_review_hint_interval_days` | `90` | Minimum days between two email reports that carry the one-line review hint (0 turns it off) |

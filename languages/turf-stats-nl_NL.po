@@ -2,46 +2,38 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Turf\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/turf-stats\n"
-"POT-Creation-Date: 2026-08-13T10:19:54+00:00\n"
-"Language: nl_NL\n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-08-13T10:19:54+00:00\n"
+"PO-Revision-Date: 2026-11-29T20:56:17+00:00\n"
+"Language: nl_NL\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: includes/views-admin.php:1839
-msgid ""
-"\"Standalone\" means the page was opened from an installed PWA (Add to "
-"Home Screen / Install app) - detected live in the browser, not a true "
-"install count. Someone who installs the app but never opens it standalone "
-"isn't counted here, and this is unrelated to the \"App / REST API\" source "
-"used by companion-app integrations elsewhere on this page."
-msgstr ""
-"\"Standalone\" betekent dat de pagina is geopend vanuit een "
-"geïnstalleerde PWA (Toevoegen aan startscherm / App installeren) - live "
-"gedetecteerd in de browser, geen echte installatieteller. Iemand die de "
-"app installeert maar nooit standalone opent, wordt hier niet meegeteld, "
-"en dit staat los van de bron \"App / REST API\" die elders op deze pagina "
-"wordt gebruikt voor companion-app-integraties."
+#: includes/views-admin.php:2014
+msgid "\"Standalone\" means the page was opened from an installed PWA (Add to Home Screen / Install app) - detected live in the browser, not a true install count. Someone who installs the app but never opens it standalone isn't counted here, and this is unrelated to the \"App / REST API\" source used by companion-app integrations elsewhere on this page."
+msgstr "\"Standalone\" betekent dat de pagina is geopend vanuit een geïnstalleerde PWA (Toevoegen aan startscherm / App installeren) - live gedetecteerd in de browser, geen echte installatieteller. Iemand die de app installeert maar nooit standalone opent, wordt hier niet meegeteld, en dit staat los van de bron \"App / REST API\" die elders op deze pagina wordt gebruikt voor companion-app-integraties."
 
 #: includes/import-admin.php:55
 msgid " (dry run, nothing written)"
 msgstr " (droogloop, niets weggeschreven)"
 
 #. translators: 1: hour of day (0-23), 2: date, 3: number of visitors
-#: includes/views-admin.php:997
+#: includes/views-admin.php:1222
 #, php-format
 msgid "%1$02d:00 %2$s — %3$s visitors"
 msgstr "%1$02d:00 %2$s — %3$s bezoekers"
 
 #. translators: 1: hour of day (0-23), 2: number of visitors
-#: includes/views-admin.php:1020
+#: includes/views-admin.php:1245
 #, php-format
 msgid "%1$02d:00 — %2$s visitors"
 msgstr "%1$02d:00 — %2$s bezoekers"
 
 #. translators: 1: hour of day (0-23), 2: number of visitors
-#: includes/views-admin.php
+#: includes/views-admin.php:1262
 #, php-format
 msgid "%1$02d:00 — %2$s visitors so far (hour in progress)"
 msgstr "%1$02d:00 — %2$s bezoekers tot nu toe (lopend uur)"
@@ -49,12 +41,8 @@ msgstr "%1$02d:00 — %2$s bezoekers tot nu toe (lopend uur)"
 #. translators: %1$d: number of posts whose import request failed
 #: includes/import-admin.php:54
 #, php-format
-msgid ""
-"%1$d post(s) failed with a request error — run the import again (without "
-"overwrite) to retry them."
-msgstr ""
-"%1$d bericht(en) mislukt door een aanvraagfout — voer de import opnieuw uit "
-"(zonder overschrijven) om ze alsnog te proberen."
+msgid "%1$d post(s) failed with a request error — run the import again (without overwrite) to retry them."
+msgstr "%1$d bericht(en) mislukt door een aanvraagfout — voer de import opnieuw uit (zonder overschrijven) om ze alsnog te proberen."
 
 #. translators: 1: weekday, 2: hour, 3: number of views
 #: includes/analytics-admin.php:47
@@ -63,25 +51,25 @@ msgid "%1$s %2$d:00 — %3$s views"
 msgstr "%1$s %2$d:00 — %3$s weergaven"
 
 #. translators: 1: number of hits, 2: percentage share of total
-#: includes/bots-admin.php:176
+#: includes/bots-admin.php:324
 #, php-format
 msgid "%1$s times (%2$d%%)"
 msgstr "%1$s keer (%2$d%%)"
 
 #. translators: 1: number of views, 2: percentage share of total views, 3: number of unique visitors
-#: includes/views-admin.php:1590
+#: includes/views-admin.php:1960
 #, php-format
 msgid "%1$s views (%2$d%%) · %3$s visitors"
 msgstr "%1$s weergaven (%2$d%%) · %3$s bezoekers"
 
 #. translators: 1: date, 2: already-formatted value (e.g. "120ms", "2m 45s")
-#: includes/analyse-admin.php:213
+#: includes/analyse-admin.php:231
 #, php-format
 msgid "%1$s — %2$s"
 msgstr "%1$s — %2$s"
 
 #. translators: 1: date, 2: number of views, 3: number of visitors
-#: includes/views-admin.php:810
+#: includes/views-admin.php:1022
 #, php-format
 msgid "%1$s — %2$s views, %3$s visitors"
 msgstr "%1$s — %2$s weergaven, %3$s bezoekers"
@@ -89,12 +77,8 @@ msgstr "%1$s — %2$s weergaven, %3$s bezoekers"
 #. translators: 1: source label, 2: number imported, 3: number skipped, 4: number with no legacy views
 #: includes/import-admin.php:52
 #, php-format
-msgid ""
-"%1$s — imported: %2$d, skipped (already had a value): %3$d, no/zero legacy "
-"views: %4$d"
-msgstr ""
-"%1$s — geïmporteerd: %2$d, overgeslagen (had al een waarde): %3$d, geen/nul "
-"legacy-weergaven: %4$d"
+msgid "%1$s — imported: %2$d, skipped (already had a value): %3$d, no/zero legacy views: %4$d"
+msgstr "%1$s — geïmporteerd: %2$d, overgeslagen (had al een waarde): %3$d, geen/nul legacy-weergaven: %4$d"
 
 #. translators: 1: source label (e.g. "jetpack"), 2: number of posts processed so far, 3: total number of posts
 #: includes/import-admin.php:50
@@ -115,7 +99,7 @@ msgid "%d%% of previous step"
 msgstr "%d%% van vorige stap"
 
 #. translators: %s is the (already locale-formatted) view count.
-#: includes/views.php:600
+#: includes/views.php:931
 #, php-format
 msgid "%s times viewed"
 msgstr "%s keer bekeken"
@@ -128,51 +112,34 @@ msgid_plural "%s viewers"
 msgstr[0] "%s kijker"
 msgstr[1] "%s kijkers"
 
-#: includes/postboxes.php:731
+#: includesostboxes.php:739
 msgid "30 days"
 msgstr "30 dagen"
 
-#: includes/404s-admin.php:13 includes/404s-admin.php:14
-#: includes/404s-admin.php:97
+#: includes/404s-admin.php:13
+#: includes/404s-admin.php:14
+#: includes/404s-admin.php:467
+#: includes/email-report.php:501
 msgid "404s"
 msgstr "404's"
 
-#: includes/postboxes.php:730
+#: includesostboxes.php:738
 msgid "7 days"
 msgstr "7 dagen"
 
-#: includes/postboxes.php:732
+#: includesostboxes.php:740
 msgid "90 days"
 msgstr "90 dagen"
 
-#: includes/views-admin.php:1105
-msgid ""
-"A caching layer is detected in front of the site, but almost nothing is "
-"actually being served from cache for this period - that combination usually "
-"means the layer is caching static files (images/CSS/JS) but not the HTML "
-"pages themselves, which is the default for most CDNs/edge caches (e.g. "
-"Cloudflare's standard cache level only caches by file extension unless a "
-"\"Cache Everything\" rule or something like Automatic Platform Optimization "
-"is turned on)."
-msgstr ""
-"Er is een cachelaag gedetecteerd vóór de site, maar er wordt voor deze "
-"periode vrijwel niets uit cache geserveerd - die combinatie betekent meestal "
-"dat de laag wel statische bestanden (afbeeldingen/CSS/JS) cachet, maar niet "
-"de HTML-pagina's zelf. Dat is het standaardgedrag bij de meeste CDN's/edge "
-"caches (Cloudflare's standaard cache-niveau cachet bijvoorbeeld alleen op "
-"bestandsextensie, tenzij een \"Cache Everything\"-regel of iets als "
-"Automatic Platform Optimization is ingeschakeld)."
+#: includes/views-admin.php:1347
+msgid "A caching layer is detected in front of the site, but almost nothing is actually being served from cache for this period - that combination usually means the layer is caching static files (images/CSS/JS) but not the HTML pages themselves, which is the default for most CDNs/edge caches (e.g. Cloudflare's standard cache level only caches by file extension unless a \"Cache Everything\" rule or something like Automatic Platform Optimization is turned on)."
+msgstr "Er is een cachelaag gedetecteerd vóór de site, maar er wordt voor deze periode vrijwel niets uit cache geserveerd - die combinatie betekent meestal dat de laag wel statische bestanden (afbeeldingen/CSS/JS) cachet, maar niet de HTML-pagina's zelf. Dat is het standaardgedrag bij de meeste CDN's/edge caches (Cloudflare's standaard cache-niveau cachet bijvoorbeeld alleen op bestandsextensie, tenzij een \"Cache Everything\"-regel of iets als Automatic Platform Optimization is ingeschakeld)."
 
 #: includes/review-notice.php:114
-msgid ""
-"A quick review on WordPress.org helps more site owners discover it - and "
-"takes less than a minute. No pressure if now isn't the moment."
-msgstr ""
-"Een korte beoordeling op WordPress.org helpt meer site-eigenaren de plugin "
-"te ontdekken - en kost minder dan een minuut. Geen probleem als het nu niet "
-"uitkomt."
+msgid "A quick review on WordPress.org helps more site owners discover it - and takes less than a minute. No pressure if now isn't the moment."
+msgstr "Een korte beoordeling op WordPress.org helpt meer site-eigenaren de plugin te ontdekken - en kost minder dan een minuut. Geen probleem als het nu niet uitkomt."
 
-#: includes/views-admin.php:1149
+#: includes/views-admin.php:1391
 msgid "Added"
 msgstr "Toegevoegd"
 
@@ -180,24 +147,27 @@ msgstr "Toegevoegd"
 msgid "Added to cart"
 msgstr "Toegevoegd aan winkelwagen"
 
-#: includes/import-admin.php:153 includes/postboxes.php:733
+#: includes/import-admin.php:153
+#: includesostboxes.php:741
 msgid "All"
 msgstr "Alles"
 
-#: includes/analyse-admin.php:18 includes/analyse-admin.php:19
-#: includes/analyse-admin.php:73
+#: includes/analyse-admin.php:18
+#: includes/analyse-admin.php:19
+#: includes/analyse-admin.php:105
+#: includes/email-report.php:502
 msgid "Analysis"
 msgstr "Analyse"
 
-#: includes/views-admin.php:1285
+#: includes/views-admin.php:1533
 msgid "App / REST API (no screen size)"
 msgstr "App / REST API (geen scherm-grootte)"
 
-#: includes/views-admin.php:1504
+#: includes/views-admin.php:1829
 msgid "App / REST API (other)"
 msgstr "App / REST API (overig)"
 
-#: includes/postboxes.php:789
+#: includesostboxes.php:797
 msgid "Apply"
 msgstr "Toepassen"
 
@@ -205,11 +175,12 @@ msgstr "Toepassen"
 msgid "Author"
 msgstr "Auteur"
 
-#: includes/views-admin.php:1696
+#: includes/views-admin.php:2096
 msgid "Author archive"
 msgstr "Auteursarchief"
 
-#: includes/views-admin.php:636 includes/views-admin.php:751
+#: includes/views-admin.php:848
+#: includes/views-admin.php:963
 msgid "Avg. load time"
 msgstr "Gem. laadtijd"
 
@@ -217,8 +188,9 @@ msgstr "Gem. laadtijd"
 msgid "Avg. load time (ms)"
 msgstr "Gem. laadtijd (ms)"
 
-#: includes/authors-admin.php:89 includes/views-admin.php:2084
-#: includes/views-admin.php:2183
+#: includes/authors-admin.php:89
+#: includes/views-admin.php:2711
+#: includes/views-admin.php:2812
 msgid "Avg. reading time"
 msgstr "Gem. leestijd"
 
@@ -226,12 +198,14 @@ msgstr "Gem. leestijd"
 msgid "Avg. reading time (s)"
 msgstr "Gem. leestijd (s)"
 
-#: includes/csv-export.php:258 includes/search-admin.php:74
+#: includes/csv-export.php:258
+#: includes/search-admin.php:90
 msgid "Avg. results"
 msgstr "Gem. resultaten"
 
-#: includes/authors-admin.php:90 includes/views-admin.php:2085
-#: includes/views-admin.php:2184
+#: includes/authors-admin.php:90
+#: includes/views-admin.php:2712
+#: includes/views-admin.php:2813
 msgid "Avg. scroll depth"
 msgstr "Gem. scrolldiepte"
 
@@ -239,7 +213,8 @@ msgstr "Gem. scrolldiepte"
 msgid "Avg. scroll depth (%)"
 msgstr "Gem. scrolldiepte (%)"
 
-#: includes/views-admin.php:628 includes/views-admin.php:745
+#: includes/views-admin.php:840
+#: includes/views-admin.php:957
 msgid "Avg. time/visit"
 msgstr "Gem. tijd/bezoek"
 
@@ -247,29 +222,33 @@ msgstr "Gem. tijd/bezoek"
 msgid "Avg. time/visit (s)"
 msgstr "Gem. tijd/bezoek (s)"
 
-#: includes/views-admin.php:1360
+#: includes/views-admin.php:1621
 msgid "Belgium"
 msgstr "België"
 
-#: includes/views-admin.php:1699
+#: includes/views-admin.php:2099
 msgid "Blog index"
 msgstr "Blogoverzicht"
 
-#: includes/bots-admin.php:102 includes/bots-admin.php:113
-#: includes/bots-admin.php:226
+#: includes/bots-admin.php:250
+#: includes/bots-admin.php:261
+#: includes/bots-admin.php:372
 msgid "Bot visits"
 msgstr "Bot-bezoeken"
 
-#: includes/bots-admin.php:16 includes/bots-admin.php:17
-#: includes/bots-admin.php:258
+#: includes/bots-admin.php:16
+#: includes/bots-admin.php:17
+#: includes/bots-admin.php:404
 msgid "Bots & LLMs"
 msgstr "Bots & LLM's"
 
+#: includes/content-groups.php:245
 #: includes/sessions-admin.php:69
 msgid "Bounce %"
 msgstr "Bounce-%"
 
-#: includes/views-admin.php:622 includes/views-admin.php:740
+#: includes/views-admin.php:834
+#: includes/views-admin.php:952
 msgid "Bounce rate"
 msgstr "Bouncepercentage"
 
@@ -277,39 +256,39 @@ msgstr "Bouncepercentage"
 msgid "Bounce rate (%)"
 msgstr "Bouncepercentage (%)"
 
-#: includes/views-admin.php:61
+#: includes/views-admin.php:63
 msgid "Browser"
 msgstr "Browser"
 
-#: includes/views-admin.php:1514
+#: includes/views-admin.php:1586
 msgid "Browser tab"
 msgstr "Browsertab"
 
-#: includes/analyse-admin.php:55
+#: includes/analyse-admin.php:87
 msgid "By author"
 msgstr "Per auteur"
 
-#: includes/views-admin.php:104
+#: includes/views-admin.php:168
 msgid "Caching"
 msgstr "Caching"
 
-#: includes/views-admin.php:91
+#: includes/views-admin.php:147
 msgid "Campaign content (UTM)"
 msgstr "Campagne-content (UTM)"
 
-#: includes/views-admin.php:88
+#: includes/views-admin.php:140
 msgid "Campaign medium (UTM)"
 msgstr "Campagnemedium (UTM)"
 
-#: includes/views-admin.php:85
+#: includes/views-admin.php:133
 msgid "Campaign source (UTM)"
 msgstr "Campagnebron (UTM)"
 
-#: includes/views-admin.php:1368
+#: includes/views-admin.php:1629
 msgid "Canada"
 msgstr "Canada"
 
-#: includes/bots-admin.php:37
+#: includes/bots-admin.php:41
 msgid "Category"
 msgstr "Categorie"
 
@@ -317,37 +296,33 @@ msgstr "Categorie"
 msgid "Change"
 msgstr "Verandering"
 
-#: includes/postboxes.php:778
+#: includesostboxes.php:786
 msgid "Clear date"
 msgstr "Datum wissen"
 
-#: includes/clicks-admin.php:15 includes/clicks-admin.php:16
-#: includes/clicks-admin.php:114 includes/clicks-admin.php:145
-#: includes/clicks-admin.php:181
+#: includes/clicks-admin.php:15
+#: includes/clicks-admin.php:16
+#: includes/clicks-admin.php:187
+#: includes/clicks-admin.php:218
+#: includes/clicks-admin.php:250
+#: includes/clicks-admin.php:286
 msgid "Clicks"
 msgstr "Klikken"
 
-#: includes/clicks-admin.php:138
-msgid ""
-"Clicks on links to other websites - detected automatically, no data-turf-"
-"click needed."
-msgstr ""
-"Klikken op links naar andere sites - automatisch herkend, geen "
-"data-turf-click nodig."
+#: includes/clicks-admin.php:243
+msgid "Clicks on links to other websites - detected automatically, no data-turf-click needed."
+msgstr "Klikken op links naar andere sites - automatisch herkend, geen data-turf-click nodig."
 
-#: includes/views-admin.php:1097
-msgid ""
-"Combined across all caches in front of the site - a cache hit never reaches "
-"WordPress, so it can't be split per layer. Approximate: visitors who block "
-"the tracker are counted as origin renders."
-msgstr ""
-"Gecombineerd over alle caches vóór de site - een cache hit bereikt WordPress"
-" nooit, dus is niet per laag te splitsen. Benadering: bezoekers die de "
-"tracker blokkeren tellen als origin-renders."
+#: includes/views-admin.php:1339
+msgid "Combined across all caches in front of the site - a cache hit never reaches WordPress, so it can't be split per layer. Approximate: visitors who block the tracker are counted as origin renders."
+msgstr "Gecombineerd over alle caches vóór de site - een cache hit bereikt WordPress nooit, dus is niet per laag te splitsen. Benadering: bezoekers die de tracker blokkeren tellen als origin-renders."
 
-#: includes/comments.php:84 includes/csv-export.php:148
-#: includes/views-admin.php:599 includes/views-admin.php:617
-#: includes/views-admin.php:659 includes/views-admin.php:736
+#: includes/comments.php:88
+#: includes/csv-export.php:148
+#: includes/views-admin.php:811
+#: includes/views-admin.php:829
+#: includes/views-admin.php:871
+#: includes/views-admin.php:948
 msgid "Comments"
 msgstr "Reacties"
 
@@ -355,7 +330,7 @@ msgstr "Reacties"
 msgid "Completed at checkout"
 msgstr "Afgerond bij afrekenen"
 
-#: includes/views-admin.php:1503
+#: includes/views-admin.php:1828
 msgid "Connector app"
 msgstr "Connector app"
 
@@ -363,7 +338,7 @@ msgstr "Connector app"
 msgid "Contact Form 7"
 msgstr "Contact Form 7"
 
-#: includes/views-admin.php:53
+#: includes/views-admin.php:49
 msgid "Content activity"
 msgstr "Content activiteit"
 
@@ -371,61 +346,53 @@ msgstr "Content activiteit"
 msgid "Conversion"
 msgstr "Conversie"
 
-#: includes/views-admin.php:73
+#: includes/views-admin.php:98
 msgid "Country of origin"
 msgstr "Land van herkomst"
 
-#: includes/bots-admin.php:260
-msgid ""
-"Crawlers and AI bots usually don't run JavaScript, so this is counted "
-"separately, server-side - apart from the regular visitor stats (which "
-"deliberately exclude bots)."
-msgstr ""
-"Crawlers en AI-bots draaien meestal geen JavaScript, dus dit telt apart, "
-"server-side - los van de gewone bezoekersstatistieken (die bots juist bewust"
-" uitsluiten)."
+#: includes/bots-admin.php:406
+msgid "Crawlers and AI bots usually don't run JavaScript, so this is counted separately, server-side - apart from the regular visitor stats (which deliberately exclude bots)."
+msgstr "Crawlers en AI-bots draaien meestal geen JavaScript, dus dit telt apart, server-side - los van de gewone bezoekersstatistieken (die bots juist bewust uitsluiten)."
 
-#: includes/views-admin.php:51
+#: includes/views-admin.php:271
 msgid "Currently viewed"
 msgstr "Nu bekeken"
 
-#: includes/postboxes.php:734
+#: includesostboxes.php:742
 msgid "Custom"
 msgstr "Aangepast"
 
-#: includes/views-admin.php:1697
+#: includes/views-admin.php:2097
 msgid "Date archive"
 msgstr "Datum-archief"
 
-#: includes/analyse-admin.php:75
-msgid ""
-"Deeper analysis alongside the headline numbers on Statistics: search "
-"behavior, navigation routes, trends and conversions."
-msgstr ""
-"Diepere analyse naast de hoofdcijfers op Statistieken: zoekgedrag, "
-"navigatieroutes, trends en conversies."
+#: includes/analyse-admin.php:107
+msgid "Deeper analysis alongside the headline numbers on Statistics: search behavior, navigation routes, trends and conversions."
+msgstr "Diepere analyse naast de hoofdcijfers op Statistieken: zoekgedrag, navigatieroutes, trends en conversies."
 
 #: includes/saved-ranges.php:190
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: includes/views-admin.php:1316 includes/views-admin.php:1333
+#: includes/views-admin.php:1564
+#: includes/views-admin.php:1594
 msgid "Desktop"
 msgstr "Desktop"
 
-#: includes/clicks-admin.php:143
+#: includes/clicks-admin.php:217
+#: includes/clicks-admin.php:248
 msgid "Destination"
 msgstr "Doel"
 
-#: includes/views-admin.php:1086
+#: includes/views-admin.php:1328
 msgid "Detected in front of the site:"
 msgstr "Gedetecteerd vóór de site:"
 
-#: includes/views-admin.php:58
+#: includes/views-admin.php:56
 msgid "Device"
 msgstr "Apparaat"
 
-#: includes/views-admin.php:1499
+#: includes/views-admin.php:1822
 msgid "Direct"
 msgstr "Direct"
 
@@ -435,18 +402,18 @@ msgstr "Klaar."
 
 #: includes/import-admin.php:169
 msgid "Dry run - report what would happen without writing anything"
-msgstr ""
-"Testuitvoering - rapporteer wat er zou gebeuren zonder iets weg te schrijven"
+msgstr "Testuitvoering - rapporteer wat er zou gebeuren zonder iets weg te schrijven"
 
-#: includes/views-admin.php:1376
+#: includes/views-admin.php:1637
 msgid "Dutch"
 msgstr "Nederlands"
 
-#: includes/views-admin.php:1150
+#: includes/views-admin.php:1392
 msgid "Edited"
 msgstr "Gewijzigd"
 
-#: includes/clicks-admin.php:113
+#: includes/clicks-admin.php:186
+#: includes/clicks-admin.php:216
 msgid "Element"
 msgstr "Element"
 
@@ -454,16 +421,17 @@ msgstr "Element"
 msgid "Email"
 msgstr "E-mail"
 
-#: includes/email-report-admin.php:16 includes/email-report-admin.php:17
-#: includes/email-report-admin.php:122
+#: includes/email-report-admin.php:16
+#: includes/email-report-admin.php:17
+#: includes/email-report-admin.php:132
 msgid "Email report"
 msgstr "E-mailrapport"
 
-#: includes/email-report-admin.php:131
+#: includes/email-report-admin.php:152
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
-#: includes/views-admin.php:1378
+#: includes/views-admin.php:1639
 msgid "English"
 msgstr "Engels"
 
@@ -491,19 +459,19 @@ msgstr "Verboden"
 msgid "Form"
 msgstr "Formulier"
 
-#: includes/analyse-admin.php:59
+#: includes/analyse-admin.php:91
 msgid "Forms"
 msgstr "Formulieren"
 
-#: includes/views-admin.php:1364
+#: includes/views-admin.php:1625
 msgid "France"
 msgstr "Frankrijk"
 
-#: includes/views-admin.php:1380
+#: includes/views-admin.php:1641
 msgid "French"
 msgstr "Frans"
 
-#: includes/email-report-admin.php:147
+#: includes/email-report-admin.php:186
 msgid "Frequency"
 msgstr "Frequentie"
 
@@ -511,33 +479,33 @@ msgstr "Frequentie"
 msgid "Fri"
 msgstr "vrij"
 
-#: includes/views-admin.php:1377
+#: includes/views-admin.php:1638
 msgid "Frisian"
 msgstr "Frysk"
 
-#: includes/postboxes.php:785 includes/sessions-admin.php:31
+#: includesostboxes.php:793
+#: includes/sessions-admin.php:30
 msgid "From"
 msgstr "Van"
 
-#: includes/clicks-admin.php:144
+#: includes/404s-admin.php:446
+#: includes/clicks-admin.php:249
 msgid "From page"
 msgstr "Vanaf pagina"
 
-#: includes/views-admin.php:1379
+#: includes/views-admin.php:1640
 msgid "German"
 msgstr "Duits"
 
-#: includes/views-admin.php:1361
+#: includes/views-admin.php:1622
 msgid "Germany"
 msgstr "Duitsland"
 
-#: includes/email-report-admin.php:124
+#: includes/email-report-admin.php:145
 msgid "Get a summary of your site's stats by email on a recurring schedule."
-msgstr ""
-"Ontvang een samenvatting van de statistieken van je site via e-mail, op een "
-"terugkerend schema."
+msgstr "Ontvang een samenvatting van de statistieken van je site via e-mail, op een terugkerend schema."
 
-#: includes/postboxes.php:774
+#: includesostboxes.php:782
 msgid "Go to date"
 msgstr "Ga naar datum"
 
@@ -545,15 +513,12 @@ msgstr "Ga naar datum"
 msgid "Gravity Forms"
 msgstr "Gravity Forms"
 
-#: includes/clicks-admin.php:183
-msgid ""
-"How often specific UI elements (e.g. view buttons, filters, social icons) "
-"are actually clicked - separate from page views."
-msgstr ""
-"Hoe vaak specifieke UI-elementen (bv. weergave-knoppen, filters, social-"
-"iconen) daadwerkelijk worden aangeklikt - los van paginaweergaven."
+#: includes/clicks-admin.php:288
+msgid "How often specific UI elements (e.g. view buttons, filters, social icons) are actually clicked - separate from page views."
+msgstr "Hoe vaak specifieke UI-elementen (bv. weergave-knoppen, filters, social-iconen) daadwerkelijk worden aangeklikt - los van paginaweergaven."
 
-#: includes/import-admin.php:19 includes/import-admin.php:20
+#: includes/import-admin.php:19
+#: includes/import-admin.php:20
 msgid "Import"
 msgstr "Import"
 
@@ -569,7 +534,7 @@ msgstr "Importbron"
 msgid "Importing…"
 msgstr "Aan het importeren..."
 
-#: includes/views-admin.php:1505
+#: includes/views-admin.php:1830
 msgid "Internal (own site)"
 msgstr "Intern (eigen site)"
 
@@ -581,7 +546,7 @@ msgstr "Ongeldige kolom"
 msgid "Invalid post type"
 msgstr "Ongeldig berichttype"
 
-#: includes/views-admin.php:1366
+#: includes/views-admin.php:1627
 msgid "Italy"
 msgstr "Italië"
 
@@ -590,19 +555,8 @@ msgid "Jetpack Stats"
 msgstr "Jetpack Stats"
 
 #: includes/import-admin.php:133
-msgid ""
-"Jetpack Stats isn't active on this site, so the \"Jetpack\" source will be "
-"skipped if selected. It only works where Jetpack is actually connected - "
-"typically production, not a local/staging copy."
-msgstr ""
-"Jetpack Stats is niet actief op deze site, dus de bron \"Jetpack\" wordt "
-"overgeslagen indien geselecteerd. Dit werkt alleen op een omgeving waar "
-"Jetpack daadwerkelijk verbonden is - meestal productie, niet een lokale/"
-"staging-kopie."
-
-#: includes/bots-admin.php:54
-msgid "LLMs / AI"
-msgstr "LLM's / AI"
+msgid "Jetpack Stats isn't active on this site, so the \"Jetpack\" source will be skipped if selected. It only works where Jetpack is actually connected - typically production, not a local/staging copy."
+msgstr "Jetpack Stats is niet actief op deze site, dus de bron \"Jetpack\" wordt overgeslagen indien geselecteerd. Dit werkt alleen op een omgeving waar Jetpack daadwerkelijk verbonden is - meestal productie, niet een lokale/staging-kopie."
 
 #: includes/csv-export.php:232
 msgid "Label"
@@ -612,15 +566,15 @@ msgstr "Label"
 msgid "Landing page"
 msgstr "Landingspagina"
 
-#: includes/analyse-admin.php:35
+#: includes/analyse-admin.php:47
 msgid "Landing pages"
 msgstr "Landingspagina's"
 
-#: includes/views-admin.php:70
+#: includes/views-admin.php:91
 msgid "Language"
 msgstr "Taal"
 
-#: includes/404s-admin.php:77
+#: includes/404s-admin.php:411
 msgid "Last"
 msgstr "Laatst"
 
@@ -632,7 +586,7 @@ msgstr "Laatste 28 dagen"
 msgid "Last 7 days"
 msgstr "Laatste 7 dagen"
 
-#: includes/csv-export.php:278
+#: includes/csv-export.php:288
 msgid "Last hit"
 msgstr "Laatst"
 
@@ -652,7 +606,7 @@ msgstr "Laadtijdtrend"
 msgid "Metric"
 msgstr "Metriek"
 
-#: includes/views-admin.php:1334
+#: includes/views-admin.php:1595
 msgid "Mobile"
 msgstr "Mobiel"
 
@@ -660,59 +614,61 @@ msgstr "Mobiel"
 msgid "Mon"
 msgstr "Ma"
 
-#: includes/email-report-admin.php:151
+#: includes/email-report-admin.php:190
 msgid "Monthly"
 msgstr "Maandelijks"
 
-#: includes/views-admin.php:134
+#: includes/views-admin.php:205
 msgid "Most discussed"
 msgstr "Meest besproken"
 
-#: includes/bots-admin.php:47
+#: includes/bots-admin.php:51
 msgid "Most-crawled pages"
 msgstr "Meest gecrawlde pagina's"
 
-#: includes/404s-admin.php:30
+#: includes/404s-admin.php:34
 msgid "Most-hit URLs"
 msgstr "Meest geraakte URL's"
 
-#: includes/views-admin.php:2180
+#: includes/views-admin.php:2809
 msgid "Name"
 msgstr "Naam"
 
-#: includes/postboxes.php:56
+#: includesostboxes.php:56
 msgid "Name this range:"
 msgstr "Geef deze periode een naam:"
 
-#: includes/views-admin.php:1359
+#: includes/views-admin.php:1620
 msgid "Netherlands"
 msgstr "Nederland"
 
-#: includes/views-admin.php:1760
+#: includes/views-admin.php:2212
 msgid "New visitors"
 msgstr "Nieuwe bezoekers"
 
-#: includes/views-admin.php:76
+#: includes/views-admin.php:105
 msgid "New vs. returning"
 msgstr "Nieuw vs. terugkerend"
 
-#: includes/404s-admin.php:68
+#: includes/404s-admin.php:341
+#: includes/404s-admin.php:398
 msgid "No 404s recorded for this period."
 msgstr "Geen 404's geregistreerd voor deze periode."
 
-#: includes/bots-admin.php:217
+#: includes/bots-admin.php:363
 msgid "No bot visits yet for this period."
 msgstr "Nog geen bot-bezoeken voor deze periode."
 
-#: includes/clicks-admin.php:106
+#: includes/clicks-admin.php:179
 msgid "No clicks recorded yet for this period."
 msgstr "Nog geen kliks geregistreerd voor deze periode."
 
-#: includes/bots-admin.php:165
+#: includes/bots-admin.php:313
+#: includes/content-groups.php:264
 msgid "No data yet for this period."
 msgstr "Nog geen data voor deze periode."
 
-#: includes/clicks-admin.php:133
+#: includes/clicks-admin.php:238
 msgid "No outbound link clicks recorded yet for this period."
 msgstr "Nog geen klikken op uitgaande links geregistreerd voor deze periode."
 
@@ -724,30 +680,17 @@ msgstr "Nu geen pagina's die bekeken worden."
 msgid "Not now"
 msgstr "Niet nu"
 
-#: includes/email-report-admin.php:143
-msgid "One or more addresses, separated by commas."
-msgstr "Eén of meer adressen, gescheiden door komma's."
-
 #: includes/import-admin.php:128
-msgid ""
-"One-time import of historical view counts from Jetpack Stats and/or the old "
-"entry-views plugin, so switching to Turf doesn't lose them. Imported numbers "
-"have no timestamp or visitor data, so they only ever show up in the "
-"\"Views\" total under \"All\" - never in the 7/30/90-day windows or in "
-"\"Visitors\"."
-msgstr ""
-"Eenmalige import van historische weergavecijfers uit Jetpack Stats en/of de "
-"oude entry-views-plugin, zodat overstappen naar Turf deze niet verloren laat "
-"gaan. Geïmporteerde aantallen hebben geen tijdstempel of bezoekersgegevens, "
-"dus ze verschijnen alleen in het \"Weergaven\"-totaal onder \"Alles\" - "
-"nooit in de 7/30/90-dagen-vensters of in \"Bezoekers\"."
+msgid "One-time import of historical view counts from Jetpack Stats and/or the old entry-views plugin, so switching to Turf doesn't lose them. Imported numbers have no timestamp or visitor data, so they only ever show up in the \"Views\" total under \"All\" - never in the 7/30/90-day windows or in \"Visitors\"."
+msgstr "Eenmalige import van historische weergavecijfers uit Jetpack Stats en/of de oude entry-views-plugin, zodat overstappen naar Turf deze niet verloren laat gaan. Geïmporteerde aantallen hebben geen tijdstempel of bezoekersgegevens, dus ze verschijnen alleen in het \"Weergaven\"-totaal onder \"Alles\" - nooit in de 7/30/90-dagen-vensters of in \"Bezoekers\"."
 
-#: includes/dashboard.php:71 includes/online-now.php:178
+#: includes/dashboard.php:73
+#: includes/online-now.php:178
 #: includes/stats-widget.php:36
 msgid "Online now"
 msgstr "Nu online"
 
-#: includes/views-admin.php:64
+#: includes/views-admin.php:70
 msgid "Operating system"
 msgstr "Besturingssysteem"
 
@@ -755,31 +698,33 @@ msgstr "Besturingssysteem"
 msgid "Options"
 msgstr "Opties"
 
-#: includes/views-admin.php:1081
+#: includes/views-admin.php:1323
 msgid "Origin renders"
 msgstr "Origin renders"
 
-#: includes/views-admin.php:1508 includes/views-admin.php:1700
+#: includes/views-admin.php:1833
+#: includes/views-admin.php:2100
 msgid "Other"
 msgstr "Overig"
 
-#: includes/bots.php:140
+#: includes/bots.php:279
 msgid "Other bot"
 msgstr "Overige bot"
 
-#: includes/bots-admin.php:58
+#: includes/bots-admin.php:206
 msgid "Other bots"
 msgstr "Overige bots"
 
-#: includes/views-admin.php:94
+#: includes/views-admin.php:154
 msgid "Other pages"
 msgstr "Overige pagina's"
 
-#: includes/clicks-admin.php:36
+#: includes/clicks-admin.php:44
 msgid "Outbound links"
 msgstr "Uitgaande links"
 
-#: includes/bots-admin.php:33 includes/views-admin.php:47
+#: includes/bots-admin.php:33
+#: includes/views-admin.php:267
 msgid "Overview"
 msgstr "Overzicht"
 
@@ -791,23 +736,26 @@ msgstr "Overschrijf berichten die al een waarde hebben voor de nieuwe teller"
 msgid "PWA vs. browser"
 msgstr "PWA vs. browser"
 
-#: includes/bots-admin.php:103 includes/bots-admin.php:114
+#: includes/bots-admin.php:251
+#: includes/bots-admin.php:262
 msgid "Pages crawled"
 msgstr "Pagina's gecrawld"
 
-#: includes/404s-admin.php:75 includes/csv-export.php:272
+#: includes/404s-admin.php:408
+#: includes/csv-export.php:273
+#: includes/settings-admin.php:146
 msgid "Path"
 msgstr "Pad"
 
-#: includes/views-admin.php:108
+#: includes/views-admin.php:175
 msgid "Peak hours"
 msgstr "Piekuren"
 
-#: includes/views-admin.php:1314
+#: includes/views-admin.php:1562
 msgid "Phone"
 msgstr "Telefoon"
 
-#: includes/views-admin.php:1367
+#: includes/views-admin.php:1628
 msgid "Poland"
 msgstr "Polen"
 
@@ -819,16 +767,17 @@ msgstr "Berichten"
 msgid "Product views"
 msgstr "Productweergaven"
 
-#: includes/views-admin.php:1082
+#: includes/views-admin.php:1324
 msgid "Raw pageviews"
 msgstr "Rauwe paginaweergaven"
 
-#: includes/csv-export.php:128 includes/views-admin.php:612
-#: includes/views-admin.php:731
+#: includes/csv-export.php:128
+#: includes/views-admin.php:824
+#: includes/views-admin.php:943
 msgid "Raw views"
 msgstr "Rauwe weergaven"
 
-#: includes/email-report-admin.php:140
+#: includes/email-report-admin.php:179
 msgid "Recipients"
 msgstr "Ontvangers"
 
@@ -836,23 +785,15 @@ msgstr "Ontvangers"
 msgid "Referrer host"
 msgstr "Referrer-host"
 
-#: includes/email-report-admin.php:158
-msgid ""
-"Relies on WP-Cron, which only runs on a page request - a site with very "
-"little traffic may see the email arrive a few hours late. If email in "
-"general doesn't reliably arrive from this site, an SMTP plugin fixes that "
-"independently of Turf Stats."
-msgstr ""
-"Werkt via WP-Cron, dat alleen wordt uitgevoerd bij een pagina-aanvraag - op "
-"een site met weinig verkeer kan de e-mail daardoor een paar uur later "
-"aankomen. Komt e-mail vanaf deze site sowieso onbetrouwbaar aan, dan lost "
-"een SMTP-plugin dat op, los van Turf Stats."
+#: includes/email-report-admin.php:197
+msgid "Relies on WP-Cron, which only runs on a page request - a site with very little traffic may see the email arrive a few hours late. If email in general doesn't reliably arrive from this site, an SMTP plugin fixes that independently of Turf Stats."
+msgstr "Werkt via WP-Cron, dat alleen wordt uitgevoerd bij een pagina-aanvraag - op een site met weinig verkeer kan de e-mail daardoor een paar uur later aankomen. Komt e-mail vanaf deze site sowieso onbetrouwbaar aan, dan lost een SMTP-plugin dat op, los van Turf Stats."
 
-#: includes/views-admin.php:1760
+#: includes/views-admin.php:2212
 msgid "Returning visitors"
 msgstr "Terugkerende bezoekers"
 
-#: includes/bots-admin.php:57
+#: includes/bots-admin.php:205
 msgid "SEO tools"
 msgstr "SEO-tools"
 
@@ -860,7 +801,7 @@ msgstr "SEO-tools"
 msgid "Sat"
 msgstr "Za"
 
-#: includes/email-report-admin.php:161
+#: includes/email-report-admin.php:200
 msgid "Save changes"
 msgstr "Wijzigingen opslaan"
 
@@ -872,24 +813,28 @@ msgstr "Deze periode opslaan"
 msgid "Saved ranges…"
 msgstr "Opgeslagen periodes…"
 
-#: includes/views-admin.php:67
+#: includes/views-admin.php:77
 msgid "Screen resolution"
 msgstr "Schermresolutie"
 
-#: includes/bots-admin.php:55 includes/views-admin.php:1506
+#: includes/bots-admin.php:203
+#: includes/views-admin.php:1831
 msgid "Search engines"
 msgstr "Zoekmachines"
 
-#: includes/views-admin.php:1698
+#: includes/views-admin.php:2098
 msgid "Search results"
 msgstr "Zoekresultaten"
 
-#: includes/csv-export.php:252 includes/search-admin.php:72
-#: includes/search-admin.php:104
+#: includes/csv-export.php:252
+#: includes/search-admin.php:88
+#: includes/search-admin.php:120
+#: includes/search-admin.php:259
+#: includes/search-admin.php:373
 msgid "Search term"
 msgstr "Zoekterm"
 
-#: includes/analyse-admin.php:39
+#: includes/analyse-admin.php:59
 msgid "Search terms"
 msgstr "Zoektermen"
 
@@ -899,22 +844,14 @@ msgstr "Zoekopdrachten"
 
 #. Description of the plugin
 #: turf-stats.php
-msgid ""
-"Self-hosted, cookieless page-view and click analytics for WordPress - no "
-"Google Analytics, no Jetpack, no external calls for tracking. Tracks views, "
-"archive pages, referrers, UTM campaigns, scroll depth/reading time, 404s, "
-"and arbitrary UI clicks."
-msgstr ""
-"Zelfgehoste, cookieloze statistieken voor paginaweergaven en klikken in "
-"WordPress - geen Google Analytics, geen Jetpack, geen externe aanroepen voor"
-" het volgen. Volgt weergaven, archiefpagina's, referrers, UTM-campagnes, "
-"scrolldiepte/leestijd, 404's en willekeurige klikken in de interface."
+msgid "Self-hosted, cookieless page-view and click analytics for WordPress - no Google Analytics, no Jetpack, no external calls for tracking. Tracks views, archive pages, referrers, UTM campaigns, scroll depth/reading time, 404s, and arbitrary UI clicks."
+msgstr "Zelfgehoste, cookieloze statistieken voor paginaweergaven en klikken in WordPress - geen Google Analytics, geen Jetpack, geen externe aanroepen voor het volgen. Volgt weergaven, archiefpagina's, referrers, UTM-campagnes, scrolldiepte/leestijd, 404's en willekeurige klikken in de interface."
 
-#: includes/email-report-admin.php:165
+#: includes/email-report-admin.php:204
 msgid "Send test email now"
 msgstr "Stuur nu een test-e-mail"
 
-#: includes/email-report-admin.php:135
+#: includes/email-report-admin.php:156
 msgid "Send the email report on a recurring schedule"
 msgstr "Verstuur het e-mailrapport op een terugkerend schema"
 
@@ -923,7 +860,7 @@ msgid "Sending…"
 msgstr "Bezig met verzenden…"
 
 #. translators: %s: site name
-#: includes/email-report.php:198
+#: includes/email-report.php:554
 #, php-format
 msgid "Sent by Turf Stats for %s."
 msgstr "Verzonden door Turf Stats voor %s."
@@ -932,7 +869,7 @@ msgstr "Verzonden door Turf Stats voor %s."
 msgid "Sent."
 msgstr "Verzonden."
 
-#: includes/views-admin.php:1080
+#: includes/views-admin.php:1322
 msgid "Served from cache"
 msgstr "Uit cache geserveerd"
 
@@ -941,41 +878,43 @@ msgid "Sessions"
 msgstr "Sessies"
 
 #: includes/email-report-admin.php:86
+#: includes/settings-admin.php:39
 msgid "Settings saved."
 msgstr "Instellingen opgeslagen."
 
 #. translators: %d: number of additional rows hidden behind the toggle
-#: includes/postboxes.php:43
+#: includesostboxes.php:43
 #, php-format
 msgid "Show %d more"
 msgstr "Toon %d meer"
 
-#: includes/postboxes.php:44
+#: includesostboxes.php:44
 msgid "Show less"
 msgstr "Toon minder"
 
-#: includes/bots-admin.php:56 includes/views-admin.php:1507
+#: includes/bots-admin.php:204
+#: includes/views-admin.php:1832
 msgid "Social media"
 msgstr "Sociale media"
 
 #: includes/import-admin.php:58
 msgid "Something went wrong - check the browser console and try again."
-msgstr ""
-"Er ging iets mis - controleer de browserconsole en probeer het opnieuw."
+msgstr "Er ging iets mis - controleer de browserconsole en probeer het opnieuw."
 
-#: includes/views-admin.php:79
+#: includes/settings-admin.php:149
+#: includes/views-admin.php:112
 msgid "Source"
 msgstr "Herkomst"
 
-#: includes/views-admin.php:1365
+#: includes/views-admin.php:1626
 msgid "Spain"
 msgstr "Spanje"
 
-#: includes/bots-admin.php:41
+#: includes/bots-admin.php:45
 msgid "Specific bots"
 msgstr "Specifieke bots"
 
-#: includes/views-admin.php:1513
+#: includes/views-admin.php:1585
 msgid "Standalone (installed PWA)"
 msgstr "Standalone (geïnstalleerde PWA)"
 
@@ -983,8 +922,11 @@ msgstr "Standalone (geïnstalleerde PWA)"
 msgid "Start import"
 msgstr "Import starten"
 
-#: includes/views-admin.php:19 includes/views-admin.php:20
-#: includes/views-admin.php:1907
+#: includes/email-report.php:500
+#: includes/retention.php:95
+#: includes/views-admin.php:19
+#: includes/views-admin.php:20
+#: includes/views-admin.php:2440
 msgid "Statistics"
 msgstr "Statistieken"
 
@@ -996,27 +938,18 @@ msgstr "Inzendingen"
 msgid "Sun"
 msgstr "Zo"
 
-#: includes/views-admin.php:1315 includes/views-admin.php:1335
+#: includes/views-admin.php:1563
+#: includes/views-admin.php:1596
 msgid "Tablet"
 msgstr "Tablet"
 
 #: includes/sessions-admin.php:62
-msgid ""
-"The first page of each visit - where visitors arrive. Bounce % is the share "
-"of those visits that ended on this same page."
-msgstr ""
-"De eerste pagina van elk bezoek - waar bezoekers binnenkomen. "
-"Bouncepercentage is het aandeel van die bezoeken dat op deze pagina eindigde."
+msgid "The first page of each visit - where visitors arrive. Bounce % is the share of those visits that ended on this same page."
+msgstr "De eerste pagina van elk bezoek - waar bezoekers binnenkomen. Bouncepercentage is het aandeel van die bezoeken dat op deze pagina eindigde."
 
-#: includes/views-admin.php:1642
-msgid ""
-"These sources run through a backend server on the connector's side, not "
-"through individual visitors' devices - so \"Visitors\" isn't reliable for "
-"them. \"Views\" still is."
-msgstr ""
-"Deze bronnen worden uitgevoerd via een back-end-server aan de kant van de "
-"connector, niet via de apparaten van losse bezoekers - \"Bezoekers\" is "
-"daardoor niet betrouwbaar voor die bronnen. \"Weergaven\" wel."
+#: includes/views-admin.php:2036
+msgid "These sources run through a backend server on the connector's side, not through individual visitors' devices - so \"Visitors\" isn't reliable for them. \"Views\" still is."
+msgstr "Deze bronnen worden uitgevoerd via een back-end-server aan de kant van de connector, niet via de apparaten van losse bezoekers - \"Bezoekers\" is daardoor niet betrouwbaar voor die bronnen. \"Weergaven\" wel."
 
 #: includes/analyse-admin.php:39
 msgid "Time/visit trend"
@@ -1026,61 +959,66 @@ msgstr "Tijd/bezoek-trend"
 msgid "Thu"
 msgstr "do"
 
-#: includes/sessions-admin.php:33
+#: includes/search-admin.php:326
+#: includes/search-admin.php:375
+#: includes/sessions-admin.php:32
+#: includes/sessions-admin.php:199
 msgid "Times"
 msgstr "Keer"
 
-#: includes/404s-admin.php:76 includes/csv-export.php:275
+#: includes/404s-admin.php:354
+#: includes/404s-admin.php:409
+#: includes/404s-admin.php:448
+#: includes/csv-export.php:279
 msgid "Times hit"
 msgstr "Keer geraakt"
 
-#: includes/search-admin.php:73 includes/search-admin.php:105
+#: includes/search-admin.php:89
+#: includes/search-admin.php:121
+#: includes/search-admin.php:260
 msgid "Times searched"
 msgstr "Keer gezocht"
 
-#: includes/analytics-admin.php:72 includes/bots-admin.php:224
-#: includes/comments.php:82 includes/csv-export.php:175
-#: includes/views-admin.php:2081
+#: includes/analytics-admin.php:72
+#: includes/bots-admin.php:370
+#: includes/comments.php:86
+#: includes/csv-export.php:175
+#: includes/views-admin.php:2708
 msgid "Title"
 msgstr "Titel"
 
-#: includes/postboxes.php:787 includes/sessions-admin.php:32
+#: includesostboxes.php:795
+#: includes/sessions-admin.php:31
 msgid "To"
 msgstr "Naar"
 
-#: includes/views-admin.php:1106
-msgid ""
-"To verify directly: open a page on the site and check the response headers "
-"in your browser's network tab - Cloudflare adds a \"cf-cache-status\" header "
-"that reads \"HIT\" once a page is actually served from its edge cache, "
-"\"DYNAMIC\"/\"MISS\" otherwise."
-msgstr ""
-"Direct verifiëren: open een pagina op de site en bekijk de response-headers "
-"in het netwerktabblad van je browser - Cloudflare voegt een \"cf-cache-"
-"status\"-header toe die \"HIT\" toont zodra een pagina daadwerkelijk uit de "
-"edge-cache wordt geserveerd, en anders \"DYNAMIC\"/\"MISS\"."
+#: includes/views-admin.php:1348
+msgid "To verify directly: open a page on the site and check the response headers in your browser's network tab - Cloudflare adds a \"cf-cache-status\" header that reads \"HIT\" once a page is actually served from its edge cache, \"DYNAMIC\"/\"MISS\" otherwise."
+msgstr "Direct verifiëren: open een pagina op de site en bekijk de response-headers in het netwerktabblad van je browser - Cloudflare voegt een \"cf-cache-status\"-header toe die \"HIT\" toont zodra een pagina daadwerkelijk uit de edge-cache wordt geserveerd, en anders \"DYNAMIC\"/\"MISS\"."
 
-#: includes/postboxes.php:728 includes/stats-widget.php:40
+#: includesostboxes.php:736
+#: includes/stats-widget.php:40
 msgid "Today"
 msgstr "Vandaag"
 
-#: includes/postboxes.php:776
+#: includesostboxes.php:784
+#: includes/sessions-admin.php:181
 msgid "Show"
 msgstr "Toon"
 
-#: includes/clicks-admin.php:32
+#: includes/clicks-admin.php:36
 msgid "Top clicks"
 msgstr "Top klikken"
 
-#: includes/email-report.php:171
+#: includes/email-report.php:509
 msgid "Top pages"
 msgstr "Top pagina's"
 
-#: includes/email-report.php:183
+#: includes/email-report.php:521
 msgid "Top referrers"
 msgstr "Top referrers"
 
-#: includes/views-admin.php:82
+#: includes/views-admin.php:119
 msgid "Top referring sites"
 msgstr "Top verwijzende sites"
 
@@ -1088,7 +1026,7 @@ msgstr "Top verwijzende sites"
 msgid "Top internal referring pages"
 msgstr "Top interne verwijzende pagina's"
 
-#: includes/analyse-admin.php:51
+#: includes/analyse-admin.php:83
 msgid "Trending"
 msgstr "Trending"
 
@@ -1097,36 +1035,38 @@ msgid "Tue"
 msgstr "di"
 
 #. Plugin Name of the plugin
-#: turf-stats.php includes/dashboard.php:22
+#: turf-stats.php
+#: includes/dashboard.php:22
 msgid "Turf Stats"
 msgstr "Turf Stats"
 
-#: includes/bots-admin.php:225 includes/comments.php:83
-#: includes/views-admin.php:1148
+#: includes/bots-admin.php:371
+#: includes/comments.php:87
+#: includes/views-admin.php:1390
 msgid "Type"
 msgstr "Type"
 
-#: includes/views-admin.php:1362
+#: includes/views-admin.php:1623
 msgid "United Kingdom"
 msgstr "Verenigd Koninkrijk"
 
-#: includes/views-admin.php:1363
+#: includes/views-admin.php:1624
 msgid "United States"
 msgstr "Verenigde Staten"
 
-#: includes/views-admin.php:1504
+#: includes/views-admin.php:1576
 msgid "Unknown (REST API/companion app, or from before this feature)"
 msgstr "Onbekend (REST API/companion-app, of van vóór deze functie)"
 
-#: includes/views-admin.php:1328
+#: includes/views-admin.php:1580
 msgid "Unknown (from before this feature)"
 msgstr "Onbekend (van vóór deze functie)"
 
-#: includes/views-admin.php:1324
+#: includes/views-admin.php:1572
 msgid "Unknown (no Cloudflare country detection or own GeoIP integration)"
 msgstr "Onbekend (geen Cloudflare landdetectie of eigen GeoIP integratie)"
 
-#: includes/views-admin.php:1292
+#: includes/views-admin.php:1540
 msgid "Unknown (no screen size recorded)"
 msgstr "Onbekend (geen scherm-grootte)"
 
@@ -1134,17 +1074,26 @@ msgstr "Onbekend (geen scherm-grootte)"
 msgid "Value"
 msgstr "Waarde"
 
-#: includes/dashboard.php:77
+#: includes/dashboard.php:79
 msgid "View all statistics"
 msgstr "Alle statistieken bekijken"
 
-#: includes/authors-admin.php:88 includes/csv-export.php:121
-#: includes/csv-export.php:178 includes/csv-export.php:204
-#: includes/csv-export.php:235 includes/email-report.php:152
-#: includes/views-admin.php:597 includes/views-admin.php:607
-#: includes/views-admin.php:657 includes/views-admin.php:726
-#: includes/views-admin.php:798 includes/views-admin.php:2082
-#: includes/views-admin.php:2181
+#: includes/authors-admin.php:88
+#: includes/content-groups.php:242
+#: includes/csv-export.php:121
+#: includes/csv-export.php:178
+#: includes/csv-export.php:204
+#: includes/csv-export.php:235
+#: includes/email-report.php:406
+#: includesost-list-admin.php:33
+#: includes/settings-admin.php:152
+#: includes/views-admin.php:809
+#: includes/views-admin.php:819
+#: includes/views-admin.php:869
+#: includes/views-admin.php:938
+#: includes/views-admin.php:1010
+#: includes/views-admin.php:2709
+#: includes/views-admin.php:2810
 msgid "Views"
 msgstr "Weergaven"
 
@@ -1152,32 +1101,41 @@ msgstr "Weergaven"
 msgid "Views (24h)"
 msgstr "Weergaven (24u)"
 
-#: includes/dashboard.php:72
+#: includes/dashboard.php:74
 msgid "Views today"
 msgstr "Weergaven vandaag"
 
-#: includes/views-admin.php:616 includes/views-admin.php:735
+#: includes/views-admin.php:828
+#: includes/views-admin.php:947
 msgid "Views/visitor"
 msgstr "Weergaven/bezoeker"
 
-#: includes/analyse-admin.php:47
+#: includes/analyse-admin.php:79
 msgid "Visitor routes"
 msgstr "Bezoekersroutes"
 
-#: includes/csv-export.php:122 includes/csv-export.php:181
-#: includes/csv-export.php:207 includes/csv-export.php:238
-#: includes/email-report.php:161 includes/views-admin.php:598
-#: includes/views-admin.php:615 includes/views-admin.php:658
-#: includes/views-admin.php:734 includes/views-admin.php:799
-#: includes/views-admin.php:2083 includes/views-admin.php:2182
+#: includes/csv-export.php:122
+#: includes/csv-export.php:181
+#: includes/csv-export.php:207
+#: includes/csv-export.php:238
+#: includes/email-report.php:415
+#: includes/funnels.php:255
+#: includes/settings-admin.php:155
+#: includes/views-admin.php:810
+#: includes/views-admin.php:827
+#: includes/views-admin.php:870
+#: includes/views-admin.php:946
+#: includes/views-admin.php:1011
+#: includes/views-admin.php:2710
+#: includes/views-admin.php:2811
 msgid "Visitors"
 msgstr "Bezoekers"
 
-#: includes/views-admin.php:986
+#: includes/views-admin.php:1211
 msgid "Visitors per hour"
 msgstr "Bezoekers per uur"
 
-#: includes/dashboard.php:73
+#: includes/dashboard.php:75
 msgid "Visitors today"
 msgstr "Bezoekers vandaag"
 
@@ -1185,39 +1143,27 @@ msgstr "Bezoekers vandaag"
 msgid "Wed"
 msgstr "Wo"
 
-#: includes/email-report-admin.php:150
+#: includes/email-report-admin.php:189
 msgid "Weekly"
 msgstr "Wekelijks"
 
-#: includes/search-admin.php:99
-msgid ""
-"What visitors search for but don't find - candidates for new content or a "
-"redirect."
-msgstr ""
-"Wat bezoekers zoeken maar niet vinden - kandidaten voor nieuwe content of "
-"een omleiding."
+#: includes/search-admin.php:115
+msgid "What visitors search for but don't find - candidates for new content or a redirect."
+msgstr "Wat bezoekers zoeken maar niet vinden - kandidaten voor nieuwe content of een omleiding."
 
 #: includes/social-share.php:25
 msgid "WhatsApp"
 msgstr "WhatsApp"
 
-#: includes/404s-admin.php:99
-msgid ""
-"Which non-existent URLs visitors hit - handy for finding and fixing broken "
-"links."
-msgstr ""
-"Welke niet-bestaande URL's bezoekers raken - handig om kapotte links te "
-"vinden en op te lossen."
+#: includes/404s-admin.php:469
+msgid "Which non-existent URLs visitors hit - handy for finding and fixing broken links."
+msgstr "Welke niet-bestaande URL's bezoekers raken - handig om kapotte links te vinden en op te lossen."
 
-#: includes/sessions-admin.php:26
-msgid ""
-"Which page visitors click through to next within a single visit (sessions "
-"with max. 30 minutes between views)."
-msgstr ""
-"Van welke pagina bezoekers naar welke andere pagina doorklikken binnen één "
-"bezoek (sessies van max. 30 minuten tussen weergaven)."
+#: includes/sessions-admin.php:25
+msgid "Which page visitors click through to next within a single visit (sessions with max. 30 minutes between views)."
+msgstr "Van welke pagina bezoekers naar welke andere pagina doorklikken binnen één bezoek (sessies van max. 30 minuten tussen weergaven)."
 
-#: includes/analyse-admin.php:64
+#: includes/analyse-admin.php:96
 msgid "WooCommerce funnel"
 msgstr "WooCommerce funnel"
 
@@ -1225,17 +1171,18 @@ msgstr "WooCommerce funnel"
 msgid "X (Twitter)"
 msgstr "X (Twitter)"
 
-#: includes/postboxes.php:729 includes/stats-widget.php:44
+#: includesostboxes.php:737
+#: includes/stats-widget.php:44
 msgid "Yesterday"
 msgstr "Gisteren"
 
 #. translators: 1: "weekly" or "monthly", 2: site name
-#: includes/email-report.php:120
+#: includes/email-report.php:327
 #, php-format
 msgid "Your %1$s stats for %2$s"
 msgstr "Je %1$s statistieken voor %2$s"
 
-#: includes/analyse-admin.php:43
+#: includes/analyse-admin.php:63
 msgid "Zero-result searches"
 msgstr "Zoekopdrachten zonder resultaat"
 
@@ -1258,113 +1205,90 @@ msgstr "https://github.com/fbloemhof"
 msgid "https://github.com/fbloemhof/turf-stats"
 msgstr "https://github.com/fbloemhof/turf-stats"
 
-#: includes/email-report.php:116
+#: includes/email-report.php:323
 msgid "monthly"
 msgstr "maandelijkse"
 
-#: includes/views-admin.php:488
+#: includes/views-admin.php:677
 msgid "new"
 msgstr "nieuw"
 
-#: includes/views-admin.php:1092
+#: includes/views-admin.php:1334
 msgid "no caching layer detected"
 msgstr "geen cachelaag gedetecteerd"
 
-#: includes/email-report.php:116
+#: includes/email-report.php:323
 msgid "weekly"
 msgstr "wekelijkse"
 
-#: includes/clicks-admin.php:36
+#: includes/clicks-admin.php:40
 msgid "Clicked link destinations"
 msgstr "Bestemmingen van aangeklikte links"
 
-#: includes/clicks-admin.php:186
+#: includes/clicks-admin.php:206
 msgid "No link destinations recorded yet for this period."
 msgstr "Nog geen linkbestemmingen geregistreerd voor deze periode."
 
-#: includes/clicks-admin.php:191
+#: includes/clicks-admin.php:211
 msgid "Where tagged links (data-turf-click on a link) sent visitors."
 msgstr "Waar getagde links (data-turf-click op een link) bezoekers naartoe stuurden."
 
-#: includes/views-admin.php:1703
+#: includes/views-admin.php:1821
 msgid "Push notifications"
 msgstr "Push-berichtgevingen"
 
-#: includes/views-admin.php:154
+#: includes/views-admin.php:161
 msgid "Other pages by URL"
 msgstr "Overige pagina's per URL"
 
-#: includes/404s-admin.php:34
+#: includes/404s-admin.php:38
+#: includes/email-report.php:365
 msgid "Broken internal links"
 msgstr "Kapotte interne links"
 
-#: includes/404s-admin.php:136
+#: includes/404s-admin.php:319
 msgid "All hits"
 msgstr "Alle hits"
 
-#: includes/404s-admin.php:137
+#: includes/404s-admin.php:320
 msgid "Humans only"
 msgstr "Alleen mensen"
 
-#: includes/404s-admin.php:162
-msgid ""
-"Parameter names are shown, never their values. \"Humans\" counts hits from "
-"a browser-like request or from a visitor who also viewed a normal page; "
-"404s recorded before this was tracked count as not human."
-msgstr ""
-"Alleen de namen van parameters worden getoond, nooit hun waarden. \"Mensen\" "
-"telt hits van een browserachtige aanvraag of van een bezoeker die ook een "
-"gewone pagina bekeek; 404's van vóór deze registratie tellen als "
-"niet-menselijk."
-
-#: includes/404s-admin.php:168 includes/csv-export.php:281
+#: includes/404s-admin.php:355
+#: includes/404s-admin.php:410
+#: includes/csv-export.php:282
 msgid "Humans"
 msgstr "Mensen"
 
-#: includes/404s-admin.php:192
+#: includes/404s-admin.php:436
 msgid "No broken internal links recorded for this period."
 msgstr "Geen kapotte interne links geregistreerd voor deze periode."
 
-#: includes/404s-admin.php:197
-msgid ""
-"Pages on this site that link to a missing URL - fix the link on the \"From "
-"page\"."
-msgstr ""
-"Pagina's op deze site die naar een ontbrekende URL linken - pas de link aan "
-"op de \"Vanaf pagina\"."
+#: includes/404s-admin.php:441
+msgid "Pages on this site that link to a missing URL - fix the link on the \"From page\"."
+msgstr "Pagina's op deze site die naar een ontbrekende URL linken - pas de link aan op de \"Vanaf pagina\"."
 
-#: includes/404s-admin.php:203
+#: includes/404s-admin.php:447
 msgid "Missing URL"
 msgstr "Ontbrekende URL"
 
-#: includes/csv-export.php:275
+#: includes/csv-export.php:276
 msgid "Parameters"
 msgstr "Parameters"
 
-#: includes/bots-admin.php:51
+#: includes/bots-admin.php:55
 msgid "Filtered by behavior"
 msgstr "Gefilterd op gedrag"
 
-#: includes/bots-admin.php:65
+#: includes/bots-admin.php:103
 msgid "No views filtered by behavior for this period."
 msgstr "Geen weergaven gefilterd op gedrag in deze periode."
 
 #. translators: 1: number of views flagged for their speed, 2: number of views flagged for having no engagement, 3: views per window threshold, 4: window in minutes, 5: daily views threshold
-#: includes/bots-admin.php:71
+#: includes/bots-admin.php:109
 #, php-format
-msgid ""
-"Visitors with a browser user-agent that behave like a bot - excluded from "
-"all statistics and view counts. Too fast (more than %3$d new pages in %4$d "
-"minutes): %1$s views. No engagement (%5$d+ views on one day without any "
-"scrolling/reading-time signal, from one visitor or from several visitors "
-"with the same screen size, country, language, browser and OS): %2$s views."
-msgstr ""
-"Bezoekers met een browser-User-Agent die zich als bot gedragen - uitgesloten"
-" van alle statistieken en weergavetellers. Te snel (meer dan %3$d nieuwe "
-"pagina's in %4$d minuten): %1$s weergaven. Geen engagement (%5$d+ weergaven "
-"op één dag zonder enig scroll-/leestijdsignaal, van één bezoeker of van "
-"meerdere bezoekers met hetzelfde schermformaat, land, taal, browser en "
-"besturingssysteem): %2$s weergaven."
+msgid "Visitors with a browser user-agent that behave like a bot - excluded from all statistics and view counts. Too fast (more than %3$d new pages in %4$d minutes): %1$s views. No engagement (%5$d+ views on one day without any scrolling/reading-time signal, from one visitor or from several visitors with the same screen size, country, language, browser and OS): %2$s views."
+msgstr "Bezoekers met een browser-User-Agent die zich als bot gedragen - uitgesloten van alle statistieken en weergavetellers. Te snel (meer dan %3$d nieuwe pagina's in %4$d minuten): %1$s weergaven. Geen engagement (%5$d+ weergaven op één dag zonder enig scroll-/leestijdsignaal, van één bezoeker of van meerdere bezoekers met hetzelfde schermformaat, land, taal, browser en besturingssysteem): %2$s weergaven."
 
 #: includes/clicks-admin.php:32
 msgid "Funnels"
@@ -1427,19 +1351,8 @@ msgid "Edit funnels"
 msgstr "Trechters bewerken"
 
 #: includes/funnels.php:285
-msgid ""
-"One funnel per line: a name, a colon, then the steps separated by \">\". "
-"Steps: \"click <key>\" (a data-turf-click key), \"view <path>\" (a page on "
-"this site), \"form <id>\" or \"form <plugin> <id>\" (cf7 or gravityforms). "
-"Steps of one visitor count when each follows the previous within an hour. "
-"Clicks only count since they record the visitor (Turf Stats 1.30)."
-msgstr ""
-"Eén trechter per regel: een naam, een dubbele punt, dan de stappen "
-"gescheiden door \">\". Stappen: \"click <key>\" (een data-turf-click-sleutel), "
-"\"view <path>\" (het pad van een pagina op deze site), \"form <id>\" of \"form "
-"<plugin> <id>\" (cf7 of gravityforms). Stappen van één bezoeker tellen als "
-"elke stap binnen een uur na de vorige volgt. Klikken tellen pas mee sinds ze"
-" de bezoeker vastleggen (Turf Stats 1.30)."
+msgid "One funnel per line: a name, a colon, then the steps separated by \">\". Steps: \"click <key>\" (a data-turf-click key), \"view <path>\" (a page on this site), \"form <id>\" or \"form <plugin> <id>\" (cf7 or gravityforms). Steps of one visitor count when each follows the previous within an hour. Clicks only count since they record the visitor (Turf Stats 1.30)."
+msgstr "Eén trechter per regel: een naam, een dubbele punt, dan de stappen gescheiden door \">\". Stappen: \"click <key>\" (een data-turf-click-sleutel), \"view <path>\" (het pad van een pagina op deze site), \"form <id>\" of \"form <plugin> <id>\" (cf7 of gravityforms). Stappen van één bezoeker tellen als elke stap binnen een uur na de vorige volgt. Klikken tellen pas mee sinds ze de bezoeker vastleggen (Turf Stats 1.30)."
 
 #: includes/funnels.php:288
 msgid "Save funnels"
@@ -1453,228 +1366,446 @@ msgstr "Trechters opgeslagen, maar sommige regels zijn overgeslagen:"
 msgid "Funnels saved."
 msgstr "Trechters opgeslagen."
 
-#: includes/search-admin.php:190
+#: includes/search-admin.php:208
 msgid "Opened a result"
 msgstr "Resultaat geopend"
 
-#: includes/search-admin.php:191
+#: includes/search-admin.php:209
 msgid "Searched again"
 msgstr "Opnieuw gezocht"
 
-#: includes/search-admin.php:192
+#: includes/search-admin.php:210
 msgid "Went elsewhere"
 msgstr "Andere pagina"
 
-#: includes/search-admin.php:193
+#: includes/search-admin.php:211
 msgid "Left"
 msgstr "Vertrokken"
 
-#: includes/search-admin.php:236
-msgid ""
-"What visitors did within 30 minutes after a search: opened a post or page, "
-"searched for something else, went to another page, or left the site."
-msgstr ""
-"Wat bezoekers binnen 30 minuten na een zoekopdracht deden: een bericht of "
-"pagina geopend, naar iets anders gezocht, naar een andere pagina gegaan, of "
-"de site verlaten."
+#: includes/search-admin.php:254
+msgid "What visitors did within 30 minutes after a search: opened a post or page, searched for something else, went to another page, or left the site."
+msgstr "Wat bezoekers binnen 30 minuten na een zoekopdracht deden: een bericht of pagina geopend, naar iets anders gezocht, naar een andere pagina gegaan, of de site verlaten."
 
-#: includes/search-admin.php:250
+#: includes/search-admin.php:268
 msgid "All searches"
 msgstr "Alle zoekopdrachten"
 
-#: includes/search-admin.php:301
-msgid ""
-"Searches followed by a search for something else - candidates for "
-"synonyms, redirects or clearer titles."
-msgstr ""
-"Zoekopdrachten gevolgd door een zoekopdracht naar iets anders - kandidaten "
-"voor synoniemen, omleidingen of duidelijkere titels."
+#: includes/search-admin.php:319
+msgid "Searches followed by a search for something else - candidates for synonyms, redirects or clearer titles."
+msgstr "Zoekopdrachten gevolgd door een zoekopdracht naar iets anders - kandidaten voor synoniemen, omleidingen of duidelijkere titels."
 
-#: includes/search-admin.php:306
+#: includes/search-admin.php:324
 msgid "First searched for"
 msgstr "Eerst gezocht naar"
 
-#: includes/search-admin.php:307
+#: includes/search-admin.php:325
 msgid "Then searched for"
 msgstr "Daarna gezocht naar"
 
-#: includes/search-admin.php:356
+#: includes/search-admin.php:374
 msgid "Opened"
 msgstr "Geopend"
 
-#: includes/analyse-admin.php:55
+#: includes/analyse-admin.php:67
 msgid "Search success"
 msgstr "Zoeksucces"
 
-#: includes/analyse-admin.php:59
+#: includes/analyse-admin.php:71
 msgid "Opened search results"
 msgstr "Geopende zoekresultaten"
 
-#: includes/analyse-admin.php:63
+#: includes/analyse-admin.php:75
 msgid "Search refinements"
 msgstr "Aangepaste zoektermen"
 
-#~ msgid "%1$02d:00 yesterday — %2$s visitors"
-#~ msgstr "%1$02d:00 gisteren — %2$s bezoekers"
-
-#~ msgid "Most viewed"
-#~ msgstr "Meest bekeken"
-
-#~ msgid "No comments yet for this period."
-#~ msgstr "Nog geen reacties voor deze periode."
-
-#~ msgid "No content activity for this period."
-#~ msgstr "Geen content-activiteit voor deze periode."
-
-#~ msgid ""
-#~ "No form submissions yet for this period (or no Contact Form 7/Gravity "
-#~ "Forms active)."
-#~ msgstr ""
-#~ "Nog geen formulierinzendingen voor deze periode (of geen Contact Form 7/"
-#~ "Gravity Forms actief)."
-
-#~ msgid "No searches yet for this period."
-#~ msgstr "Nog geen zoekopdrachten voor deze periode."
-
-#~ msgid "No sessions with more than one page view yet for this period."
-#~ msgstr "Nog geen sessies met meer dan één paginaweergave voor deze periode."
-
-#~ msgid "No zero-result searches for this period."
-#~ msgstr "Geen zoekopdrachten zonder resultaat voor deze periode."
-
-#~ msgid "Not enough recent views yet to determine trends."
-#~ msgstr "Nog niet genoeg recente weergaven om trends te bepalen."
-
-#~ msgid "Visitors per hour (today)"
-#~ msgstr "Bezoekers per uur (vandaag)"
-
-#~ msgid "Visitors per hour, today vs. yesterday"
-#~ msgstr "Bezoekers per uur, vandaag versus gisteren"
-
-#~ msgid "vs yesterday"
-#~ msgstr "t.o.v. gisteren"
-
-#: includes/email-report.php
+#: includes/email-report.php:364
 msgid "404 errors seen by visitors"
 msgstr "404-fouten bij bezoekers"
 
-#: includes/email-report.php
+#: includes/email-report.php:367
 msgid "Searches without results"
 msgstr "Zoekopdrachten zonder resultaat"
 
 #. translators: 1: first day of the report period, 2: last day
-#: includes/email-report.php
+#: includes/email-report.php:386
+#, php-format
 msgid "%1$s to %2$s, compared with the period before"
 msgstr "%1$s t/m %2$s, vergeleken met de periode ervoor"
 
-#: includes/email-report.php
+#: includes/email-report.php:425
 msgid "Needs attention"
 msgstr "Aandachtspunten"
 
-#: includes/email-report.php
+#: includes/email-report.php:438
 msgid "Most-hit missing URLs:"
 msgstr "Meest geraakte ontbrekende URL's:"
 
-#: includes/email-report.php
+#: includes/email-report.php:450
 msgid "Pages linking to a missing URL:"
 msgstr "Pagina's die naar een ontbrekende URL linken:"
 
 #. translators: 1: path of the page containing the link, 2: the missing URL it links to
-#: includes/email-report.php
+#: includes/email-report.php:458
+#, php-format
 msgid "%1$s links to %2$s"
 msgstr "%1$s linkt naar %2$s"
 
-#: includes/email-report.php
+#: includes/email-report.php:482
 msgid "Searched for, but nothing found:"
 msgstr "Gezocht, maar niets gevonden:"
 
-#: includes/email-report.php
 #. translators: 1: admin menu name ("Statistics"), 2: "404s" submenu, 3: "Analysis" submenu
+#: includes/email-report.php:499
+#, php-format
 msgid "Details in your dashboard under %1$s > %2$s and %1$s > %3$s."
 msgstr "Details in je dashboard onder %1$s > %2$s en %1$s > %3$s."
 
-#: includes/email-report.php
+#: includes/email-report.php:533
 msgid "Top search terms"
 msgstr "Top zoektermen"
 
-#: includes/email-report.php
-msgid ""
-"Enjoying Turf Stats? A short review on WordPress.org helps other site "
-"owners find it. Look up \"Turf Stats\" in the plugin directory."
-msgstr ""
-"Vind je Turf Stats handig? Een korte review op WordPress.org helpt andere "
-"site-eigenaren de plugin te vinden. Zoek op \"Turf Stats\" in de "
-"plugin-directory."
+#: includes/email-report.php:546
+msgid "Enjoying Turf Stats? A short review on WordPress.org helps other site owners find it. Look up \"Turf Stats\" in the plugin directory."
+msgstr "Vind je Turf Stats handig? Een korte review op WordPress.org helpt andere site-eigenaren de plugin te vinden. Zoek op \"Turf Stats\" in de plugin-directory."
 
 #. translators: %s: date and time of the first report
-#: includes/email-report-admin.php
+#: includes/email-report-admin.php:138
+#, php-format
 msgid "The email report is on. The first one arrives around %s."
 msgstr "Het e-mailrapport staat aan. Het eerste komt rond %s."
 
-#: includes/email-report-admin.php
+#: includes/email-report-admin.php:161
 msgid "Administrators"
 msgstr "Beheerders"
 
-#: includes/email-report-admin.php
+#: includes/email-report-admin.php:165
 msgid "Send to all administrators of this site"
 msgstr "Versturen naar alle beheerders van deze site"
 
 #. translators: %s: comma-separated email addresses
-#: includes/email-report-admin.php
-msgid ""
-"Kept up to date automatically: new administrators get the report, removed "
-"ones stop getting it. Now: %s"
-msgstr ""
-"Wordt automatisch bijgehouden: nieuwe beheerders krijgen het rapport, "
-"verwijderde beheerders niet meer. Nu: %s"
+#: includes/email-report-admin.php:171
+#, php-format
+msgid "Kept up to date automatically: new administrators get the report, removed ones stop getting it. Now: %s"
+msgstr "Wordt automatisch bijgehouden: nieuwe beheerders krijgen het rapport, verwijderde beheerders niet meer. Nu: %s"
 
-#: includes/email-report-admin.php
-msgid ""
-"One or more addresses, separated by commas. With \"all administrators\" on, "
-"these are extra and may be left empty."
-msgstr ""
-"Eén of meer adressen, gescheiden door komma's. Met \"alle beheerders\" aan "
-"komen deze er extra bij en mag het veld leeg blijven."
+#: includes/email-report-admin.php:182
+msgid "One or more addresses, separated by commas. With \"all administrators\" on, these are extra and may be left empty."
+msgstr "Eén of meer adressen, gescheiden door komma's. Met \"alle beheerders\" aan komen deze er extra bij en mag het veld leeg blijven."
 
-#: includes/email-report-admin.php
+#: includes/email-report-admin.php:253
 msgid "Weekly stats by email?"
 msgstr "Elke week je statistieken per e-mail?"
 
-#: includes/email-report-admin.php
-msgid ""
-"Turf Stats can send you a short summary every Monday morning: views, "
-"visitors, top pages and what needs attention, such as broken links. The "
-"email contains no links. Change or stop it any time under Statistics > "
-"Email report."
-msgstr ""
-"Turf Stats kan je elke maandagochtend een korte samenvatting sturen: "
-"weergaven, bezoekers, toppagina's en aandachtspunten, zoals kapotte links. "
-"De e-mail bevat geen links. Wijzigen of stoppen kan altijd onder "
-"Statistieken > E-mailrapport."
+#: includes/email-report-admin.php:254
+msgid "Turf Stats can send you a short summary every Monday morning: views, visitors, top pages and what needs attention, such as broken links. The email contains no links. Change or stop it any time under Statistics > Email report."
+msgstr "Turf Stats kan je elke maandagochtend een korte samenvatting sturen: weergaven, bezoekers, toppagina's en aandachtspunten, zoals kapotte links. De e-mail bevat geen links. Wijzigen of stoppen kan altijd onder Statistieken > E-mailrapport."
 
-#: includes/email-report-admin.php
+#: includes/email-report-admin.php:257
 msgid "Yes, send it to me"
 msgstr "Ja, stuur het mij"
 
-#: includes/email-report-admin.php
+#: includes/email-report-admin.php:258
 msgid "No thanks"
 msgstr "Nee, bedankt"
 
-#: includes/views-admin.php
+#: includes/views-admin.php:1823
 msgid "AI assistants"
 msgstr "AI-assistenten"
 
-#: includes/bots-admin.php
+#: includes/bots-admin.php:59
 msgid "Other bots: user-agents"
 msgstr "Overige bots: User-Agents"
 
 #. translators: %d: number of user-agents kept per day
-#: includes/bots-admin.php
+#: includes/bots-admin.php:85
 #, php-format
-msgid ""
-"Bots that call themselves a bot but aren't in the list of known bots. The "
-"%d most frequent user-agents are kept per day, so the numbers are a sample."
-msgstr ""
-"Bots die zichzelf bot noemen maar niet in de lijst met bekende bots staan. "
-"Per dag worden de %d meest voorkomende User-Agents bewaard, dus de aantallen "
-"zijn een steekproef."
+msgid "Bots that call themselves a bot but aren't in the list of known bots. The %d most frequent user-agents are kept per day, so the numbers are a sample."
+msgstr "Bots die zichzelf bot noemen maar niet in de lijst met bekende bots staan. Per dag worden de %d meest voorkomende User-Agents bewaard, dus de aantallen zijn een steekproef."
+
+#: includes/404s-admin.php:30
+msgid "By cause"
+msgstr "Naar oorzaak"
+
+#: includes/404s-admin.php:108
+#: includes/email-report.php:366
+msgid "Relative links without a scheme"
+msgstr "Relatieve links zonder schema"
+
+#: includes/404s-admin.php:109
+msgid "Standard files"
+msgstr "Standaardbestanden"
+
+#: includes/404s-admin.php:110
+msgid "Scripts, styles and fonts"
+msgstr "Scripts, stijlen en lettertypen"
+
+#: includes/404s-admin.php:111
+msgid "Images"
+msgstr "Afbeeldingen"
+
+#: includes/404s-admin.php:112
+msgid "Bot probes"
+msgstr "Botproeven"
+
+#: includes/404s-admin.php:113
+msgid "Old or missing pages"
+msgstr "Oude of ontbrekende pagina's"
+
+#: includes/404s-admin.php:348
+msgid "Missing URLs grouped by what usually causes them. Relative links without a scheme (\"example.com\" instead of \"https://example.com\") are almost always a mistake in a template or a post on this site."
+msgstr "Ontbrekende URL's, gegroepeerd naar wat ze meestal veroorzaakt. Relatieve links zonder schema (\"example.com\" in plaats van \"https://example.com\") zijn bijna altijd een fout in een sjabloon of bericht op deze site."
+
+#: includes/404s-admin.php:353
+#: includes/csv-export.php:285
+msgid "Cause"
+msgstr "Oorzaak"
+
+#: includes/404s-admin.php:356
+msgid "URLs"
+msgstr "URL's"
+
+#: includes/404s-admin.php:357
+msgid "Most hit"
+msgstr "Meest geraakt"
+
+#. translators: %s: name of a 404 cause group, e.g. "Images"
+#: includes/404s-admin.php:391
+#, php-format
+msgid "Showing: %s"
+msgstr "Getoond: %s"
+
+#: includes/404s-admin.php:394
+msgid "Show all"
+msgstr "Alles tonen"
+
+#: includes/404s-admin.php:403
+msgid "Parameter names are shown, never their values. \"Humans\" counts hits from a visitor who also viewed a normal page, or a browser-like request that followed a link from another site to a page (not a file); 404s recorded before this was tracked count as not human."
+msgstr "Parameternamen worden getoond, nooit hun waarden. \"Mensen\" telt hits van een bezoeker die ook een gewone pagina bekeek, of een browserachtig verzoek dat een link van een andere site naar een pagina volgde (geen bestand); 404's van voordat dit werd bijgehouden tellen als niet-menselijk."
+
+#: includes/analyse-admin.php:43
+msgid "Content groups"
+msgstr "Inhoudsgroepen"
+
+#: includes/analyse-admin.php:51
+msgid "Exit pages"
+msgstr "Uitstappagina's"
+
+#: includes/analyse-admin.php:55
+msgid "Page flow"
+msgstr "Paginastroom"
+
+#: includes/bots-admin.php:37
+msgid "AI crawlers and AI visitors"
+msgstr "AI-crawlers en AI-bezoekers"
+
+#: includes/bots-admin.php:166
+msgid "No AI crawlers or visitors from AI assistants for this period."
+msgstr "Geen AI-crawlers of bezoekers via AI-assistenten in deze periode."
+
+#: includes/bots-admin.php:170
+msgid "AI bots in three kinds: fetched live because someone asked an assistant about a page, crawled for an AI search index, or crawled to train models. Set against the visits AI assistants sent to the site."
+msgstr "AI-bots in drie soorten: live opgehaald omdat iemand een assistent naar een pagina vroeg, gecrawld voor een AI-zoekindex, of gecrawld om modellen te trainen. Afgezet tegen de bezoeken die AI-assistenten naar de site stuurden."
+
+#. translators: 1: number of AI bot hits, 2: number of visits from AI assistants, 3: hits per visit
+#: includes/bots-admin.php:181
+#, php-format
+msgid "%1$s AI crawls against %2$s visits from AI assistants: %3$s crawls per visit."
+msgstr "%1$s AI-crawls tegenover %2$s bezoeken via AI-assistenten: %3$s crawls per bezoek."
+
+#. translators: %s: number of AI bot hits
+#: includes/bots-admin.php:189
+#, php-format
+msgid "%s AI crawls, and no visits from AI assistants."
+msgstr "%s AI-crawls, en geen bezoeken via AI-assistenten."
+
+#: includes/bots-admin.php:199
+msgid "AI: fetched for a user"
+msgstr "AI: opgehaald voor een gebruiker"
+
+#: includes/bots-admin.php:200
+msgid "AI: search crawlers"
+msgstr "AI: zoekcrawlers"
+
+#: includes/bots-admin.php:201
+msgid "AI: training crawlers"
+msgstr "AI: trainingscrawlers"
+
+#: includes/bots-admin.php:202
+msgid "AI: other"
+msgstr "AI: overig"
+
+#. translators: %d: line number
+#: includes/content-groups.php:49
+#, php-format
+msgid "Line %d: use \"Name: ID, ID, /path/\"."
+msgstr "Regel %d: gebruik \"Naam: ID, ID, /pad/\"."
+
+#. translators: 1: line number, 2: the value that couldn't be read
+#: includes/content-groups.php:62
+#, php-format
+msgid "Line %1$d: \"%2$s\" is not an ID or a path."
+msgstr "Regel %1$d: \"%2$s\" is geen ID of pad."
+
+#: includes/content-groups.php:170
+#: includes/content-groups.php:182
+msgid "Deleted content"
+msgstr "Verwijderde inhoud"
+
+#: includes/content-groups.php:236
+msgid "Views per section of the site: posts by post type, pages by the top-level page they sit under, archives with their post type - or your own groups (below). Landings are visits that started in the group; bounce % is the share of those that ended there without a second page."
+msgstr "Weergaven per onderdeel van de site: berichten per berichttype, pagina's onder de bovenste pagina waar ze onder vallen, archieven bij hun berichttype - of je eigen groepen (hieronder). Instappen zijn bezoeken die in de groep begonnen; bounce-% is het deel daarvan dat er zonder tweede pagina eindigde."
+
+#: includes/content-groups.php:241
+msgid "Group"
+msgstr "Groep"
+
+#: includes/content-groups.php:243
+msgid "Share"
+msgstr "Aandeel"
+
+#: includes/content-groups.php:244
+msgid "Landings"
+msgstr "Instappen"
+
+#: includes/content-groups.php:246
+#: includes/sessions-admin.php:107
+msgid "Exits"
+msgstr "Uitstappen"
+
+#: includes/content-groups.php:274
+msgid "Edit groups"
+msgstr "Groepen bewerken"
+
+#: includes/content-groups.php:278
+msgid "Optional. One group per line: a name, a colon, then post or page IDs (child pages included) and/or path prefixes starting with \"/\", separated by commas. The first matching line wins; everything else keeps the default grouping."
+msgstr "Optioneel. Eén groep per regel: een naam, een dubbele punt, dan bericht- of pagina-ID's (inclusief onderliggende pagina's) en/of padvoorvoegsels die met \"/\" beginnen, gescheiden door komma's. De eerste passende regel wint; de rest houdt de standaardindeling."
+
+#: includes/content-groups.php:281
+msgid "Save groups"
+msgstr "Groepen opslaan"
+
+#: includes/content-groups.php:307
+msgid "Groups saved, but some values were skipped:"
+msgstr "Groepen opgeslagen, maar sommige waarden zijn overgeslagen:"
+
+#: includes/content-groups.php:315
+msgid "Groups saved."
+msgstr "Groepen opgeslagen."
+
+#: includes/email-report.php:470
+msgid "Links written without https:// - usually a mistake in a template or post:"
+msgstr "Links geschreven zonder https:// - meestal een fout in een sjabloon of bericht:"
+
+#. translators: %d: number of months
+#: includes/retention.php:293
+#, php-format
+msgid "These records are kept for %d months. After that they are reduced to daily totals per page and source, without any visitor identifier, and the records themselves are deleted."
+msgstr "Deze gegevens worden %d maanden bewaard. Daarna worden ze teruggebracht tot dagtotalen per pagina en herkomst, zonder bezoekerskenmerk, en worden de gegevens zelf verwijderd."
+
+#: includes/retention.php:296
+msgid "These records are kept until they are deleted manually."
+msgstr "Deze gegevens worden bewaard tot ze handmatig worden verwijderd."
+
+#: includes/retention.php:298
+msgid "This site counts visits with Turf Stats, on its own server. No cookies are set and no data is sent to other parties. For each page view we store the page, the time, the referring website, campaign tags, device type, browser and operating system, screen size, browser language, the country (when our hosting provides it), how far the page was scrolled and how long it was read. To recognise repeat visits we store a one-way code made from the IP address and browser identification; the IP address itself is not stored."
+msgstr "Deze site telt bezoeken met Turf Stats, op de eigen server. Er worden geen cookies geplaatst en er gaan geen gegevens naar andere partijen. Per paginaweergave bewaren we de pagina, het tijdstip, de verwijzende website, campagnetags, het soort apparaat, browser en besturingssysteem, de schermgrootte, de browsertaal, het land (als onze hosting dat doorgeeft), hoe ver de pagina is gescrold en hoe lang hij is gelezen. Om herhaalbezoeken te herkennen bewaren we een eenrichtingscode die is gemaakt van het IP-adres en de browseridentificatie; het IP-adres zelf wordt niet bewaard."
+
+#: includes/sessions-admin.php:101
+msgid "The last page of each visit - where visitors leave. Exit % is the share of this page's views that were the last of the visit."
+msgstr "De laatste pagina van elk bezoek - waar bezoekers vertrekken. Uitstap-% is het deel van de weergaven van deze pagina dat de laatste van het bezoek was."
+
+#: includes/sessions-admin.php:106
+msgid "Exit page"
+msgstr "Uitstappagina"
+
+#: includes/sessions-admin.php:108
+msgid "Exit %"
+msgstr "Uitstap-%"
+
+#: includes/sessions-admin.php:173
+#: includes/settings-admin.php:135
+msgid "Page"
+msgstr "Pagina"
+
+#: includes/sessions-admin.php:186
+msgid "Came from"
+msgstr "Kwam van"
+
+#: includes/sessions-admin.php:186
+msgid "Start of visit"
+msgstr "Begin van het bezoek"
+
+#: includes/sessions-admin.php:187
+msgid "Went to"
+msgstr "Ging naar"
+
+#: includes/sessions-admin.php:187
+msgid "End of visit"
+msgstr "Einde van het bezoek"
+
+#. translators: 1: number of views used, 2: number of views in the period
+#: includes/sessions.php:273
+#, php-format
+msgid "Based on a sample of %1$s of %2$s views: this database server is too old to reconstruct all visits (MySQL 8.0 or MariaDB 10.2 can)."
+msgstr "Gebaseerd op een steekproef van %1$s van %2$s weergaven: deze databaseserver is te oud om alle bezoeken te reconstrueren (MySQL 8.0 of MariaDB 10.2 kan dat wel)."
+
+#: includes/retention.php:96
+#: includes/settings-admin.php:15
+#: includes/settings-admin.php:16
+#: includes/settings-admin.php:72
+msgid "Settings"
+msgstr "Instellingen"
+
+#: includes/settings-admin.php:76
+msgid "Data retention"
+msgstr "Bewaartermijn"
+
+#: includes/settings-admin.php:79
+msgid "Keep visit details for"
+msgstr "Bezoekgegevens bewaren"
+
+#: includes/settings-admin.php:82
+msgid "months"
+msgstr "maanden"
+
+#: includes/settings-admin.php:84
+msgid "Views, clicks, 404s, searches, bot hits and form submissions older than this are removed every day. Views are first reduced to daily totals per page and source, without any visitor identifier, so the history of what was read is kept. 13 months is the usual advice for analytics data under the GDPR. 0 keeps everything."
+msgstr "Weergaven, kliks, 404's, zoekopdrachten, bothits en formulierinzendingen die ouder zijn worden elke dag verwijderd. Weergaven worden eerst teruggebracht tot dagtotalen per pagina en herkomst, zonder bezoekerskenmerk, zodat de geschiedenis van wat er gelezen is bewaard blijft. 13 maanden is het gangbare advies voor statistiekgegevens onder de AVG. 0 bewaart alles."
+
+#: includes/settings-admin.php:87
+msgid "Set in code through the turf_retention_months filter."
+msgstr "Ingesteld in code via het filter turf_retention_months."
+
+#: includes/settings-admin.php:92
+msgid "Archived daily totals"
+msgstr "Gearchiveerde dagtotalen"
+
+#. translators: 1: first day, 2: last day
+#: includes/settings-admin.php:99
+#, php-format
+msgid "From %1$s to %2$s."
+msgstr "Van %1$s tot %2$s."
+
+#: includes/settings-admin.php:107
+msgid "None yet - views are archived once they pass the retention term."
+msgstr "Nog geen - weergaven worden gearchiveerd zodra ze de bewaartermijn passeren."
+
+#: includes/settings-admin.php:132
+msgid "Date"
+msgstr "Datum"
+
+#: includes/views-admin.php:1824
+msgid "E-mail"
+msgstr "E-mail"
+
+#. translators: %s: post type name, e.g. "Events"
+#: includes/views-admin.php:2112
+#, php-format
+msgid "Archive: %s"
+msgstr "Archief: %s"
+
+#. translators: 1: date, 2: admin menu name ("Statistics"), 3: "Settings" submenu
+#: includes/retention.php:93
+#, php-format
+msgid "Turf Stats now keeps visit details for 13 months instead of 18. From %1$s, older views are archived as daily totals and deleted, together with older clicks, 404s and searches. To keep them longer, set a term under %2$s > %3$s."
+msgstr "Turf Stats bewaart bezoekgegevens nu 13 maanden in plaats van 18. Vanaf %1$s worden oudere weergaven gearchiveerd als dagtotalen en verwijderd, samen met oudere kliks, 404's en zoekopdrachten. Wil je ze langer bewaren, stel dan een termijn in onder %2$s > %3$s."

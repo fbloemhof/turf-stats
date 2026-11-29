@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, page views, cookieless
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.34.0
+Stable tag: 1.35.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,14 +34,19 @@ own WordPress database.
 * Referrers / traffic sources, UTM campaign parameters, and automatic outbound
   link tracking (full destination URL + the page clicked from)
 * New vs. returning visitors, scroll depth, and reading time
-* On-site search terms, including zero-result searches
-* Visitor routes (page-to-page transitions), landing pages, and a bounce-rate
-  proxy - all reconstructed from sessions
+* On-site search terms, including zero-result searches (bots that call the
+  search URL directly are left out)
+* Visitor routes (page-to-page transitions), landing and exit pages, the flow
+  through any page, content groups (views and bounce per section), and a
+  bounce-rate proxy - all reconstructed from sessions, in SQL on MySQL 8 /
+  MariaDB 10.2+
 * Cache offload: how much traffic is served by a page cache (SiteGround,
   Cloudflare, ...) instead of hitting WordPress
-* 404 hits, comments per period, editorial content activity, per-author stats
-* Bots & LLM crawlers (Googlebot, GPTBot, ClaudeBot, ...) - tracked server-side
-  and kept separate from human visitor numbers
+* 404 hits grouped by cause, comments per period, editorial content activity,
+  per-author stats
+* Bots & AI crawlers (Googlebot, GPTBot, ClaudeBot, ...), with AI split into
+  live fetches for a user, AI search and training crawlers - tracked
+  server-side and kept separate from human visitor numbers
 * WooCommerce funnel (views, add to cart, checkout) and form submissions
   (Contact Form 7, Gravity Forms) when those plugins are active
 
@@ -122,6 +127,48 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
    tracked separately from human visitors, with the pages they crawl most.
 
 == Changelog ==
+
+= 1.35.0 =
+* Search: only searches by visitors that ran the tracking JS within a day
+  count. Bots that call /?s=... directly used to top the search terms (also
+  in the email report) and pull the search success rate down. Applies to
+  older searches too.
+* Sources: referrer hosts are matched on whole labels, so www.qwant.com no
+  longer counts as social media ("t.co") and the Gmail app no longer as a
+  search engine. More search engines (Brave, Qwant, Baidu, Kagi, Yandex,
+  MSN, ...), AI assistants recognized by a bare utm_source (perplexity,
+  copilot, ...), and a new "E-mail" source for webmail, mail apps and
+  utm_medium=email/newsletter.
+* Sessions (bounce rate, time per visit, landing pages, visitor routes) are
+  reconstructed in SQL on MySQL 8.0+ / MariaDB 10.2+ and cover every view of
+  the period. Before, they used at most 20,000 views - on a busy site a
+  fraction of the visitors, without any notice. Older database servers keep
+  the old route and now say when the numbers are a sample. REST/app views no
+  longer count in sessions.
+* Analysis: new "Exit pages", "Page flow" (where visitors came from and
+  went next, for any page) and "Content groups" (views, share, landings,
+  bounce and exits per section, with optional own groups).
+* Clicks by visitors flagged as a bot no longer count.
+* 404s: a hit counts as human when the visitor ran the tracking JS within a
+  day, or followed a link from another site to a page (not a file). New "By
+  cause" box: relative links without a scheme, standard files, scripts and
+  fonts, images, bot probes, old or missing pages. The email report lists
+  relative links without a scheme under "Needs attention".
+* Bots: AI is split into "fetched for a user", "search crawlers" and
+  "training crawlers" (existing rows are moved), with new AI crawlers
+  (ExaSearchBot, Amzn-SearchBot, Claude-SearchBot, Claude-User, ...) and an
+  "AI crawlers and AI visitors" box.
+* The path of every view is stored, so views of posts deleted later stay
+  traceable. Post type archives (e.g. The Events Calendar's /events/ views)
+  get their own row under "Other pages".
+* A post that redirects the visitor to another site (wp_redirect from the
+  theme) is now counted, with the destination host under Clicks.
+* Data retention: 13 months by default instead of 18, adjustable on the new
+  Statistics > Settings page. Views older than the term are first archived as
+  daily totals per page and source (no visitor identifier, CSV export), then
+  deleted. Sites with data older than 13 months keep 18 months for 30 more
+  days, with a notice. Turf suggests a privacy policy paragraph with the term
+  filled in.
 
 = 1.34.0 =
 * Bot detection catches bots spread over several IP addresses: when
@@ -460,6 +507,13 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
 * See https://github.com/fbloemhof/turf-stats/releases for the full history.
 
 == Upgrade Notice ==
+
+= 1.35.0 =
+Raw data is now kept 13 months instead of 18. Sites with older data keep 18
+months for another 30 days (a notice shows the date); after that, views older
+than 13 months are archived as daily totals and deleted, along with older
+clicks, 404s, searches and bot hits. Set a longer term under Statistics >
+Settings if you need it.
 
 = 1.18.1 =
 Listing/packaging update only (screenshots); no functional changes.
