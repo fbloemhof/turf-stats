@@ -106,6 +106,15 @@ function turf_404s_query_keys( $query ) {
 }
 
 /**
+ * Paths vulnerability scanners probe and a visitor never links to: PHP
+ * files, dotfiles, wp-login/xmlrpc, admin tools. Filter:
+ * turf_404s_scanner_pattern.
+ */
+function turf_404s_default_scanner_pattern() {
+	return '#\.(php\d?|aspx?|jsp|cgi|env|git|svn|sql|bak|old|ini|ya?ml|log|zip|tar|gz)(/|$)|/\.|wp-login|xmlrpc|wp-config|wp-admin|wp-includes|phpmyadmin|cgi-bin#i';
+}
+
+/**
  * Request-level guess whether a 404 came from a person rather than a
  * scanner/bot that slipped past turf_is_bot(): real browsers always send
  * Accept-Language, and vulnerability scanners probe a recognizable set of
@@ -119,10 +128,7 @@ function turf_404s_looks_human( $path ) {
 		return false;
 	}
 
-	$scanner_pattern = apply_filters(
-		'turf_404s_scanner_pattern',
-		'#\.(php\d?|aspx?|jsp|cgi|env|git|svn|sql|bak|old|ini|ya?ml|log|zip|tar|gz)(/|$)|/\.|wp-login|xmlrpc|wp-config|wp-admin|wp-includes|phpmyadmin|cgi-bin#i'
-	);
+	$scanner_pattern = apply_filters( 'turf_404s_scanner_pattern', turf_404s_default_scanner_pattern() );
 
 	return ! preg_match( $scanner_pattern, $path );
 }

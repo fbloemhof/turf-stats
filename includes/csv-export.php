@@ -266,7 +266,8 @@ function turf_ajax_export_404s() {
 	turf_export_check_access();
 
 	$days = turf_get_requested_days( 'today' );
-	$rows = turf_404s_get_top_paths( $days, turf_404s_humans_only() );
+	$rows   = turf_404s_get_top_paths( $days, turf_404s_humans_only(), turf_404s_requested_cause() );
+	$causes = turf_404s_cause_labels();
 
 	turf_stream_csv( 'turf-404s.csv', $rows, array(
 		__( 'Path', 'turf-stats' ) => function ( $row ) {
@@ -280,6 +281,9 @@ function turf_ajax_export_404s() {
 		},
 		__( 'Humans', 'turf-stats' ) => function ( $row ) {
 			return (int) $row->humans;
+		},
+		__( 'Cause', 'turf-stats' ) => function ( $row ) use ( $causes ) {
+			return $causes[ turf_404s_path_cause( $row->path ) ];
 		},
 		__( 'Last hit', 'turf-stats' ) => function ( $row ) {
 			return get_date_from_gmt( $row->last_hit, 'Y-m-d H:i:s' );

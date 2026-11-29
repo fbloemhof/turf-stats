@@ -177,6 +177,8 @@ add_action( 'turf_send_email_report', 'turf_send_email_report' );
  * - not_found: 404 hits that look human (turf_404s_human_sql()) - raw 404
  *   counts are mostly scanners and would swing on bot noise alone.
  * - broken_links: distinct internal page -> missing URL pairs that got hit.
+ * - relative_links: 404 hits on relative links without a scheme
+ *   (turf_email_report_relative_link_paths()).
  * - zero_searches: searches by people (turf_search_human_sql()) that
  *   returned no results.
  *
@@ -184,7 +186,7 @@ add_action( 'turf_send_email_report', 'turf_send_email_report' );
  *
  * @param int $days        Report period length (7 or 30).
  * @param int $offset_days 0 for the current window, $days for the previous.
- * @return int[] Keyed not_found, broken_links, zero_searches.
+ * @return int[] Keyed not_found, broken_links, relative_links, zero_searches.
  */
 function turf_email_report_problem_counts( $days, $offset_days = 0 ) {
 	global $wpdb;
@@ -217,11 +219,51 @@ function turf_email_report_problem_counts( $days, $offset_days = 0 ) {
 	) );
 	// phpcs:enable
 
+	$relative_links = 0;
+	foreach ( turf_email_report_relative_link_paths( $start, $end ) as $row ) {
+		$relative_links += (int) $row->hits;
+	}
+
 	return array(
-		'not_found'     => (int) $not_found,
-		'broken_links'  => (int) $broken_links,
-		'zero_searches' => (int) $zero_searches,
+		'not_found'      => (int) $not_found,
+		'broken_links'   => (int) $broken_links,
+		'relative_links' => $relative_links,
+		'zero_searches'  => (int) $zero_searches,
 	);
+}
+
+/**
+ * 404 paths in a window that come from a relative link without a scheme
+ * (turf_404s_path_cause() 'relative', e.g. "/page/Bakkeveen.nl"), most hit
+ * first. Counted over all hits, not just human ones: whoever follows the
+ * link, it's a mistake in a template or post on this site. Memoized per
+ * window, since the counts and the detail list need the same rows.
+ *
+ * @return object[] Each with ->path and ->hits.
+ */
+function turf_email_report_relative_link_paths( $start, $end ) {
+	static $memo = array();
+
+	if ( isset( $memo[ $start . '|' . $end ] ) ) {
+		return $memo[ $start . '|' . $end ];
+	}
+
+	global $wpdb;
+	$table = turf_404s_table();
+
+	$rows = $wpdb->get_results( $wpdb->prepare(
+		"SELECT path, COUNT(*) AS hits FROM $table WHERE hit_at >= %s AND hit_at < %s GROUP BY path ORDER BY hits DESC",
+		$start,
+		$end
+	) );
+
+	$rows = array_values( array_filter( (array) $rows, function ( $row ) {
+		return 'relative' === turf_404s_path_cause( $row->path );
+	} ) );
+
+	$memo[ $start . '|' . $end ] = $rows;
+
+	return $rows;
 }
 
 /**
@@ -319,10 +361,19 @@ function turf_render_email_report_html( $days, $review_hint = false ) {
 	$has_problems  = array_sum( $problems_now ) + array_sum( $problems_prev ) > 0;
 
 	$problem_rows = array(
-		'not_found'     => __( '404 errors seen by visitors', 'turf-stats' ),
-		'broken_links'  => __( 'Broken internal links', 'turf-stats' ),
-		'zero_searches' => __( 'Searches without results', 'turf-stats' ),
+		'not_found'      => __( '404 errors seen by visitors', 'turf-stats' ),
+		'broken_links'   => __( 'Broken internal links', 'turf-stats' ),
+		'relative_links' => __( 'Relative links without a scheme', 'turf-stats' ),
+		'zero_searches'  => __( 'Searches without results', 'turf-stats' ),
 	);
+
+	// Most sites never have these; a row that was zero both times is noise.
+	if ( ! $problems_now['relative_links'] && ! $problems_prev['relative_links'] ) {
+		unset( $problem_rows['relative_links'] );
+	}
+
+	list( $window_start, $window_end ) = turf_period_window( $days );
+	$relative_paths = $problems_now['relative_links'] ? array_slice( turf_email_report_relative_link_paths( $window_start, $window_end ), 0, 3 ) : array();
 
 	$broken_links  = $problems_now['broken_links'] ? array_slice( turf_404s_get_broken_links( $days ), 0, 3 ) : array();
 	$missing_paths = $problems_now['not_found'] ? array_slice( turf_404s_get_top_paths( $days, true ), 0, 3 ) : array();
@@ -410,6 +461,18 @@ function turf_render_email_report_html( $days, $review_hint = false ) {
 								);
 								?>
 							</td>
+						</tr>
+					<?php endforeach; ?>
+				</table>
+			<?php endif; ?>
+
+			<?php if ( $relative_paths ) : ?>
+				<p style="margin:12px 0 4px;font-size:13px"><?php esc_html_e( 'Links written without https:// - usually a mistake in a template or post:', 'turf-stats' ); ?></p>
+				<table role="presentation" style="width:100%;border-collapse:collapse">
+					<?php foreach ( $relative_paths as $row ) : ?>
+						<tr>
+							<td style="<?php echo esc_attr( $cell_note ); ?>;word-break:break-all"><?php echo esc_html( $row->path ); ?></td>
+							<td style="<?php echo esc_attr( $cell_note ); ?>;text-align:right;white-space:nowrap"><?php echo esc_html( number_format_i18n( $row->hits ) ); ?></td>
 						</tr>
 					<?php endforeach; ?>
 				</table>
