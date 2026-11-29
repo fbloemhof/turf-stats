@@ -45,6 +45,7 @@ require_once TURF_PATH . 'includes/comments.php';
 require_once TURF_PATH . 'includes/online-now.php';
 require_once TURF_PATH . 'includes/clicks.php';
 require_once TURF_PATH . 'includes/clicks-admin.php';
+require_once TURF_PATH . 'includes/redirects.php';
 require_once TURF_PATH . 'includes/404s.php';
 require_once TURF_PATH . 'includes/404s-admin.php';
 require_once TURF_PATH . 'includes/bots.php';
