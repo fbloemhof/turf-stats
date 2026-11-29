@@ -77,7 +77,8 @@ timestamp, the page viewed, device type / browser / OS family (parsed from the
 user-agent), language, country code (only if Cloudflare provides it), referrer
 hostname (plus the linking page's path, for links within your own site only),
 UTM parameters, scroll depth, and reading time. Raw event rows are
-pruned automatically after 18 months (filterable); aggregate totals are kept.
+pruned automatically after 13 months (Statistics > Settings); views are first
+reduced to daily totals per page and source, without any visitor identifier.
 Nothing is ever transmitted off your server.
 
 = Why are Turf's numbers lower than Jetpack's or a raw hit counter's? =

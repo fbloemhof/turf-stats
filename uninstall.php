@@ -51,6 +51,7 @@ foreach ( array(
 	'turf_searches',
 	'turf_form_submissions',
 	'turf_woo_events',
+	'turf_daily_totals',
 ) as $turf_table ) {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$turf_table}" ); // phpcs:ignore WordPress.DB -- table names are a fixed internal list.
 }
@@ -69,6 +70,8 @@ foreach ( array(
 	'turf_search_db_version',
 	'turf_forms_db_version',
 	'turf_woo_db_version',
+	'turf_daily_totals_db_version',
+	'turf_retention_months',
 	'turf_remove_data_on_uninstall',
 	'turf_suspect_last_day',
 	'turf_funnels_definition',

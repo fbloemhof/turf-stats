@@ -174,8 +174,13 @@ wp turf-stats unflag-bots [--from=…] [--to=…]   # undo, restores view counts
 - **No cookies.** Deduplication uses a one-way hash of IP + user-agent, never the
   raw IP. The real visitor IP is read from Cloudflare's `CF-Connecting-IP` header
   when present, falling back to `REMOTE_ADDR`.
-- **Automatic retention limit.** Raw event rows are pruned after 18 months
-  (filterable) — aggregate totals are unaffected and kept forever.
+- **Automatic retention limit.** Raw event rows are pruned after 13 months
+  (Statistics > Settings, or the `turf_retention_months` filter; 0 keeps
+  everything). Views are first reduced to daily totals per page and source
+  (`wp_turf_daily_totals`, no visitor hash, CSV export on the Settings page);
+  the per-post running totals are unaffected and kept forever.
+- **Privacy policy text.** Turf adds a suggested paragraph, with the retention
+  term filled in, to Settings > Privacy > Policy guide.
 
 ---
 
@@ -310,7 +315,7 @@ is *method* (deduplication) versus real *loss* (ad-blockers, etc.).
 | `turf_trackable_post_types` | all public post types except `attachment` | Which post types get tracked |
 | `turf_trackable_taxonomies` | all public taxonomies except `post_format` | Which taxonomy archives get tracked |
 | `turf_dedup_window` | 30 minutes | How long before a repeat view from the same visitor counts again |
-| `turf_retention_months` | 18 | How long raw event rows are kept before pruning (0 disables pruning) |
+| `turf_retention_months` | 13 (or the Settings page value) | How long raw event rows are kept before pruning (0 disables pruning) |
 | `turf_clicks_allowed_keys` | none (any key allowed) | Optional strict allow-list for `data-turf-click` keys |
 | `turf_404s_scanner_pattern` | PHP files, dotfiles, wp-login/xmlrpc, admin tools | Regex of 404 paths that mark a hit as a scanner (never human) |
 | `turf_online_now_window` | 5 minutes | How recent a view has to be to count toward "online now" |
