@@ -44,6 +44,41 @@ function turf_not_suspect_sql( $alias = '' ) {
 }
 
 /**
+ * SQL condition: the visitor in $hash_column has a view flagged as a bot
+ * within a day of $time_column. Used to keep that visitor's 404s, searches
+ * and clicks out of the reports. Both arguments are internal literals.
+ */
+function turf_visitor_flagged_sql( $hash_column, $time_column ) {
+	$views = turf_table();
+
+	return "( $hash_column != '' AND EXISTS (
+		SELECT 1 FROM $views tsv
+		WHERE tsv.visitor_hash = $hash_column AND tsv.suspect != 0
+		AND tsv.viewed_at BETWEEN $time_column - INTERVAL 1 DAY AND $time_column + INTERVAL 1 DAY
+	) )";
+}
+
+/**
+ * SQL condition: the visitor in $hash_column ran the tracking JS (a normal,
+ * unflagged browser view - REST/app fetches don't count) within a day of
+ * $time_column, and was not flagged as a bot in that window. That is the
+ * strongest "this was a person" signal Turf has: bots that call ?s= or
+ * request old URLs directly almost never run the JS. Both arguments are
+ * internal literals.
+ */
+function turf_visitor_seen_human_sql( $hash_column, $time_column ) {
+	$views   = turf_table();
+	$servers = "'" . esc_sql( TURF_REST_SOURCE_MARKER ) . "', '" . esc_sql( TURF_CONNECTOR_APP_SOURCE_MARKER ) . "'";
+
+	return "( $hash_column != '' AND EXISTS (
+		SELECT 1 FROM $views thv
+		WHERE thv.visitor_hash = $hash_column AND thv.suspect = 0
+		AND thv.referrer_host NOT IN ($servers)
+		AND thv.viewed_at BETWEEN $time_column - INTERVAL 1 DAY AND $time_column + INTERVAL 1 DAY
+	) AND NOT " . turf_visitor_flagged_sql( $hash_column, $time_column ) . ' )';
+}
+
+/**
  * More new view rows than this within turf_rate_limit_window() flags the
  * visitor - one new page every 10 seconds, sustained for 10 minutes, with
  * the defaults. Deliberately generous: several people behind one IP with an

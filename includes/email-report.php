@@ -177,7 +177,8 @@ add_action( 'turf_send_email_report', 'turf_send_email_report' );
  * - not_found: 404 hits that look human (turf_404s_human_sql()) - raw 404
  *   counts are mostly scanners and would swing on bot noise alone.
  * - broken_links: distinct internal page -> missing URL pairs that got hit.
- * - zero_searches: searches that returned no results.
+ * - zero_searches: searches by people (turf_search_human_sql()) that
+ *   returned no results.
  *
  * Not cached: it only runs from the report cron and the test-send button.
  *
@@ -193,6 +194,7 @@ function turf_email_report_problem_counts( $days, $offset_days = 0 ) {
 	$table_404s   = turf_404s_table();
 	$table_search = turf_search_table();
 	$human        = turf_404s_human_sql( 'f' );
+	$human_search = turf_search_human_sql( 's' );
 
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names and $human are built from literals only.
 	$not_found = $wpdb->get_var( $wpdb->prepare(
@@ -209,7 +211,7 @@ function turf_email_report_problem_counts( $days, $offset_days = 0 ) {
 	) );
 
 	$zero_searches = $wpdb->get_var( $wpdb->prepare(
-		"SELECT COUNT(*) FROM $table_search WHERE results_count = 0 AND searched_at >= %s AND searched_at < %s",
+		"SELECT COUNT(*) FROM $table_search s WHERE s.results_count = 0 AND s.searched_at >= %s AND s.searched_at < %s AND $human_search",
 		$start,
 		$end
 	) );

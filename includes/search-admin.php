@@ -9,27 +9,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * SQL condition that keeps only searches by people: the same visitor ran the
+ * tracking JS within a day of the search (a real search results page fires
+ * it too) and was not flagged as a bot - see turf_visitor_seen_human_sql().
+ * Bots that call /?s=... directly never do, and used to top the search term
+ * list and drag the search success rate down. Applies to old rows too, since
+ * it's evaluated at query time.
+ *
+ * @param string $alias Table alias of the searches table (internal literal).
+ */
+function turf_search_human_sql( $alias = 's' ) {
+	return turf_visitor_seen_human_sql( "$alias.visitor_hash", "$alias.searched_at" );
+}
+
 function turf_search_get_top_terms( $days, $limit = 15 ) {
 	global $wpdb;
 	$table = turf_search_table();
+	$human = turf_search_human_sql( 's' );
 
 	$where_date = '';
 	$params     = array();
 
 	if ( 0 !== $days ) {
-		list( $where_date, $date_params ) = turf_period_where_sql( $days, 'searched_at' );
+		list( $where_date, $date_params ) = turf_period_where_sql( $days, 's.searched_at' );
 		$params     = array_merge( $date_params, $params );
 	}
 
 	$params[] = $limit;
 
 	return $wpdb->get_results( $wpdb->prepare(
-		"SELECT search_term, COUNT(*) AS searches, AVG(results_count) AS avg_results
-		FROM $table
-		WHERE 1=1 $where_date
-		GROUP BY search_term
+		"SELECT s.search_term, COUNT(*) AS searches, AVG(s.results_count) AS avg_results
+		FROM $table s
+		WHERE $human $where_date
+		GROUP BY s.search_term
 		ORDER BY searches DESC
-		LIMIT %d",
+		LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $human is built from literals only.
 		$params
 	) );
 }
@@ -37,24 +52,25 @@ function turf_search_get_top_terms( $days, $limit = 15 ) {
 function turf_search_get_zero_result_terms( $days, $limit = 15 ) {
 	global $wpdb;
 	$table = turf_search_table();
+	$human = turf_search_human_sql( 's' );
 
 	$where_date = '';
 	$params     = array();
 
 	if ( 0 !== $days ) {
-		list( $where_date, $date_params ) = turf_period_where_sql( $days, 'searched_at' );
+		list( $where_date, $date_params ) = turf_period_where_sql( $days, 's.searched_at' );
 		$params     = array_merge( $date_params, $params );
 	}
 
 	$params[] = $limit;
 
 	return $wpdb->get_results( $wpdb->prepare(
-		"SELECT search_term, COUNT(*) AS searches
-		FROM $table
-		WHERE results_count = 0 $where_date
-		GROUP BY search_term
+		"SELECT s.search_term, COUNT(*) AS searches
+		FROM $table s
+		WHERE s.results_count = 0 AND $human $where_date
+		GROUP BY s.search_term
 		ORDER BY searches DESC
-		LIMIT %d",
+		LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $human is built from literals only.
 		$params
 	) );
 }
@@ -126,7 +142,8 @@ function turf_search_render_zero_results( $days ) {
  *   'other'   - a view of some other page (an archive, the home page, ...)
  * or 'left' when none of those happened. Views of the search results page
  * itself and repeat searches for the same term (paging through results)
- * don't count as a next step. Capped at turf_session_row_limit() searches,
+ * don't count as a next step. Only searches by people count
+ * (turf_search_human_sql()). Capped at turf_session_row_limit() searches,
  * newest first.
  *
  * @return object[] Each with ->search_term, ->outcome, ->next_post_id and
@@ -138,6 +155,7 @@ function turf_search_get_outcomes( $days ) {
 		$searches = turf_search_table();
 		$views    = turf_table();
 		$window   = turf_session_gap_seconds();
+		$human    = turf_search_human_sql( 's' );
 
 		list( $where_date, $date_params ) = turf_period_where_sql( $days, 's.searched_at' );
 
@@ -157,7 +175,7 @@ function turf_search_get_outcomes( $days ) {
 				( SELECT MIN(s2.searched_at) $next_search ) AS next_search_at,
 				( SELECT s2.search_term $next_search ORDER BY s2.searched_at LIMIT 1 ) AS next_term
 			FROM $searches s
-			WHERE s.visitor_hash != '' $where_date
+			WHERE $human $where_date
 			ORDER BY s.searched_at DESC
 			LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own-prefix tables and literal subqueries.
 			array_merge( array( $window, $window, $window, $window, $window ), $date_params, array( turf_session_row_limit() ) )
