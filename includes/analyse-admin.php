@@ -44,6 +44,14 @@ function turf_analyse_register_metaboxes() {
 		turf_render_landing_pages( $days );
 	}, $hook, 'normal' );
 
+	turf_maybe_add_meta_box( 'turf_exit_pages', __( 'Exit pages', 'turf-stats' ), function () use ( $days ) {
+		turf_render_exit_pages( $days );
+	}, $hook, 'normal' );
+
+	turf_maybe_add_meta_box( 'turf_page_flow', __( 'Page flow', 'turf-stats' ), function () use ( $days ) {
+		turf_render_page_flow( $days );
+	}, $hook, 'normal' );
+
 	turf_maybe_add_meta_box( 'turf_search_terms', __( 'Search terms', 'turf-stats' ), function () use ( $days ) {
 		turf_search_render_top_terms( $days );
 	}, $hook, 'normal' );
