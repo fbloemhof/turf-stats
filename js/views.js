@@ -69,9 +69,10 @@
 		body.set( 'post_id', turfViews.postId );
 		body.set( 'object_type', turfViews.objectType );
 		body.set( 'page_type', turfViews.pageType || '' );
-		// Only "other" pages need it: posts and terms are already identified
-		// by postId, but the agenda, archives etc. all share page_type 'other'.
-		body.set( 'path', 'other' === turfViews.objectType ? window.location.pathname : '' );
+		// Sent for every page: "other" pages (agenda, archives) are told apart
+		// by it, and for posts and terms it keeps a view traceable after the
+		// post is deleted.
+		body.set( 'path', window.location.pathname );
 		body.set( 'referrer', referrerHost );
 		body.set( 'referrer_path', referrerPath );
 		body.set( 'utm_source', urlParams.get( 'utm_source' ) || '' );

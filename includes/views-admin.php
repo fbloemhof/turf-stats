@@ -2092,7 +2092,19 @@ function turf_other_page_type_label( $type ) {
 		'other'  => __( 'Other', 'turf-stats' ),
 	);
 
-	return $labels[ $type ] ?? $type;
+	if ( isset( $labels[ $type ] ) ) {
+		return $labels[ $type ];
+	}
+
+	// A post type archive (turf_post_type_archive_page_type()).
+	$object = get_post_type_object( $type );
+
+	if ( $object ) {
+		/* translators: %s: post type name, e.g. "Events" */
+		return sprintf( __( 'Archive: %s', 'turf-stats' ), $object->labels->name );
+	}
+
+	return $type;
 }
 
 function turf_render_other_pages_breakdown( $days ) {

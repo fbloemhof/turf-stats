@@ -119,8 +119,9 @@ function turf_install() {
 		KEY viewed_at_lookup (viewed_at)
 	) $charset_collate;" );
 
-	// path (added in 1.9) is only filled for page_type rows - posts and terms
-	// are already identified by their ID. Rows from before 1.9 keep ''.
+	// path (added in 1.9) was only filled for page_type rows until 1.35; since
+	// then every browser view stores it, so a view of a since-deleted post can
+	// still be traced. Older rows keep ''.
 	// suspect (added in 1.10) flags behavior-detected bots - see
 	// includes/suspect.php for its values.
 	// referrer_path (added in 1.11) is the linking page's path, only for
@@ -830,6 +831,26 @@ function turf_sanitize_path( $path ) {
 }
 
 /**
+ * page_type for the archive of a post type (is_post_type_archive()): the post
+ * type's own name, e.g. 'tribe_events' for The Events Calendar's /events/
+ * with its list, month and day views - one row in "Other pages", with the
+ * paths under it, instead of a pile of unrelated 'other' rows. '' (fall back
+ * to 'other') when the name would collide with one of the fixed page types.
+ * Post type names are at most 20 characters, like the column.
+ */
+function turf_post_type_archive_page_type() {
+	$post_type = get_query_var( 'post_type' );
+	$post_type = is_array( $post_type ) ? reset( $post_type ) : $post_type;
+	$post_type = sanitize_key( (string) $post_type );
+
+	if ( '' === $post_type || in_array( $post_type, array( 'author', 'date', 'search', 'home', 'other' ), true ) ) {
+		return '';
+	}
+
+	return substr( $post_type, 0, 20 );
+}
+
+/**
  * Decides what (if anything) to track for the current front-end request.
  * Posts and trackable-taxonomy archives get full per-object attribution
  * (post_id/term_id, the running postmeta/termmeta total, per-post-type and
@@ -870,6 +891,9 @@ function turf_enqueue() {
 		} elseif ( is_home() ) {
 			$object_type = 'other';
 			$page_type   = 'home';
+		} elseif ( is_post_type_archive() && '' !== turf_post_type_archive_page_type() ) {
+			$object_type = 'other';
+			$page_type   = turf_post_type_archive_page_type();
 		} elseif ( is_singular() || is_archive() ) {
 			$object_type = 'other';
 			$page_type   = 'other';
@@ -935,7 +959,7 @@ function turf_view_suspect_flag( $visitor_hash, $extra ) {
  * set) - call this directly from your theme/plugin's redirect code instead,
  * guarded by a `function_exists( 'turf_track_view' )` check.
  *
- * @param array $extra Optional: referrer_host, referrer_path, utm_source, utm_medium, utm_campaign, utm_content.
+ * @param array $extra Optional: path, referrer_host, referrer_path, utm_source, utm_medium, utm_campaign, utm_content.
  */
 function turf_track_view( $object_id, $object_type = 'post', $extra = array() ) {
 	if ( 'term' === $object_type ) {
@@ -984,6 +1008,7 @@ function turf_track_view( $object_id, $object_type = 'post', $extra = array() ) 
 			$table,
 			array(
 				$column          => $object_id,
+				'path'           => $extra['path'] ?? '',
 				'viewed_at'      => current_time( 'mysql', true ),
 				'visitor_hash'   => $visitor_hash,
 				'device_type'    => turf_parse_device_type( $user_agent ),
@@ -1002,7 +1027,7 @@ function turf_track_view( $object_id, $object_type = 'post', $extra = array() ) 
 				'display_mode'   => $extra['display_mode'] ?? '',
 				'suspect'        => $suspect,
 			),
-			array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d' )
+			array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d' )
 		);
 
 		$event_id = $wpdb->insert_id;
@@ -1124,10 +1149,14 @@ function turf_ajax_track_view() {
 		$extra['referrer_path'] = turf_sanitize_path( wp_unslash( $_POST['referrer_path'] ) );
 	}
 
+	// The URL the visitor used. For "other" pages it's what tells them apart;
+	// for posts and terms it keeps a view traceable after the post is deleted,
+	// and shows which URL variant people came in on (~30 bytes a row).
+	$extra['path'] = isset( $_POST['path'] ) ? turf_sanitize_path( wp_unslash( $_POST['path'] ) ) : '';
+
 	if ( 'other' === $object_type ) {
-		$page_type     = isset( $_POST['page_type'] ) ? sanitize_key( $_POST['page_type'] ) : 'other';
-		$extra['path'] = isset( $_POST['path'] ) ? turf_sanitize_path( wp_unslash( $_POST['path'] ) ) : '';
-		$result        = turf_track_other_view( $page_type, $extra );
+		$page_type = isset( $_POST['page_type'] ) ? substr( sanitize_key( $_POST['page_type'] ), 0, 20 ) : 'other';
+		$result    = turf_track_other_view( $page_type, $extra );
 
 		wp_send_json_success( array( 'views' => 0, 'event_id' => $result['event_id'] ) );
 	}
