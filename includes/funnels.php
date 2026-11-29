@@ -141,7 +141,7 @@ function turf_funnel_step_rows( $step, $days ) {
 		case 'click':
 			$table  = turf_clicks_table();
 			$column = 'clicked_at';
-			$where  = 'click_key = %s';
+			$where  = 'click_key = %s' . turf_clicks_not_flagged_sql();
 			$params = array( $step['key'] );
 			break;
 

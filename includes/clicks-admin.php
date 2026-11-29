@@ -47,6 +47,19 @@ function turf_clicks_register_metaboxes() {
 }
 
 /**
+ * SQL condition that drops clicks by visitors flagged as a bot within a day
+ * of the click (turf_visitor_flagged_sql()) - a bot that runs JS clicks too.
+ * Clicks from before visitor_hash was recorded have none and are kept. The
+ * columns are qualified with the table name: inside the subquery a bare
+ * visitor_hash would mean the views table's own column.
+ */
+function turf_clicks_not_flagged_sql() {
+	$table = turf_clicks_table();
+
+	return ' AND NOT ' . turf_visitor_flagged_sql( "$table.visitor_hash", "$table.clicked_at" );
+}
+
+/**
  * Excludes TURF_OUTBOUND_CLICK_KEY - outbound link clicks all share that one
  * key (the destination is in target_url instead), so lumping it in here
  * would just show one big, undifferentiated "outbound-link" row. They get
@@ -55,12 +68,13 @@ function turf_clicks_register_metaboxes() {
  */
 function turf_clicks_get_top_keys( $days ) {
 	global $wpdb;
-	$table = turf_clicks_table();
+	$table   = turf_clicks_table();
+	$flagged = turf_clicks_not_flagged_sql();
 
 	if ( 0 === $days ) {
 		return $wpdb->get_results( $wpdb->prepare(
 			"SELECT click_key, COUNT(*) AS clicks FROM $table
-			WHERE click_key != %s
+			WHERE click_key != %s $flagged
 			GROUP BY click_key ORDER BY clicks DESC LIMIT %d",
 			TURF_OUTBOUND_CLICK_KEY,
 			turf_list_max()
@@ -71,7 +85,7 @@ function turf_clicks_get_top_keys( $days ) {
 
 	return $wpdb->get_results( $wpdb->prepare(
 		"SELECT click_key, COUNT(*) AS clicks FROM $table
-		WHERE click_key != %s $where_sql
+		WHERE click_key != %s $flagged $where_sql
 		GROUP BY click_key ORDER BY clicks DESC LIMIT %d",
 		array_merge( array( TURF_OUTBOUND_CLICK_KEY ), $date_params, array( turf_list_max() ) )
 	) );
@@ -85,7 +99,8 @@ function turf_clicks_get_top_keys( $days ) {
  */
 function turf_clicks_get_top_destinations( $days ) {
 	global $wpdb;
-	$table = turf_clicks_table();
+	$table   = turf_clicks_table();
+	$flagged = turf_clicks_not_flagged_sql();
 
 	$where_sql   = '';
 	$date_params = array();
@@ -96,7 +111,7 @@ function turf_clicks_get_top_destinations( $days ) {
 
 	return $wpdb->get_results( $wpdb->prepare(
 		"SELECT click_key, target_url, COUNT(*) AS clicks FROM $table
-		WHERE click_key != %s AND target_url IS NOT NULL $where_sql
+		WHERE click_key != %s AND target_url IS NOT NULL $flagged $where_sql
 		GROUP BY click_key, target_url ORDER BY clicks DESC LIMIT %d",
 		array_merge( array( TURF_OUTBOUND_CLICK_KEY ), $date_params, array( turf_list_max() ) )
 	) );
@@ -137,7 +152,8 @@ function turf_clicks_own_host_exclusion() {
  */
 function turf_clicks_get_top_outbound_links( $days ) {
 	global $wpdb;
-	$table = turf_clicks_table();
+	$table   = turf_clicks_table();
+	$flagged = turf_clicks_not_flagged_sql();
 
 	list( $own_host_sql, $own_host_params ) = turf_clicks_own_host_exclusion();
 
@@ -150,7 +166,7 @@ function turf_clicks_get_top_outbound_links( $days ) {
 
 	return $wpdb->get_results( $wpdb->prepare(
 		"SELECT target_url, context, COUNT(*) AS clicks FROM $table
-		WHERE click_key = %s $own_host_sql $where_sql
+		WHERE click_key = %s $own_host_sql $flagged $where_sql
 		GROUP BY target_url, context ORDER BY clicks DESC LIMIT %d",
 		array_merge( array( TURF_OUTBOUND_CLICK_KEY ), $own_host_params, $date_params, array( turf_list_max() ) )
 	) );
