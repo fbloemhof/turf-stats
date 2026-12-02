@@ -169,6 +169,13 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
   deleted. Sites with data older than 13 months keep 18 months for 30 more
   days, with a notice. Turf suggests a privacy policy paragraph with the term
   filled in.
+* The email report names the admin screens as the menu shows them
+  ("Statistics > 404s" instead of "Turf Stats > 404s"), in the site's
+  language. The review hint is shorter.
+* The "Load time trend" and "Time/visit trend" charts on Analysis now look
+  like the overview chart: same height, date and value labels and per-day
+  hover, and the axis starts at zero, so small changes no longer look big.
+* Tested with WordPress 7.2 and PHP 8.6.
 
 = 1.34.0 =
 * Bot detection catches bots spread over several IP addresses: when
@@ -195,13 +202,6 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
 * A change of 0% shows as a neutral grey badge without an arrow.
 * The hourly chart draws the hour in progress as a dotted line to an open
   dot, so a just-started hour no longer looks like a sudden drop.
-* The email report names the admin screens as the menu shows them
-  ("Statistics > 404s" instead of "Turf Stats > 404s"), in the site's
-  language. The review hint is shorter.
-* The "Load time trend" and "Time/visit trend" charts on Analysis now look
-  like the overview chart: same height, date and value labels and per-day
-  hover, and the axis starts at zero, so small changes no longer look big.
-* Tested with WordPress 7.2 and PHP 8.6.
 
 = 1.33.0 =
 * The email report has a "Needs attention" section: 404 errors seen by
