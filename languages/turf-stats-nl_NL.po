@@ -59,8 +59,8 @@ msgstr "%1$s keer (%2$d%%)"
 #. translators: 1: number of views, 2: percentage share of total views, 3: number of unique visitors
 #: includes/views-admin.php:1960
 #, php-format
-msgid "%1$s views (%2$d%%) · %3$s visitors"
-msgstr "%1$s weergaven (%2$d%%) · %3$s bezoekers"
+msgid "%1$s views (%2$d%%) · %3$s visitors (%4$d%%)"
+msgstr "%1$s weergaven (%2$d%%) · %3$s bezoekers (%4$d%%)"
 
 #. translators: 1: date, 2: already-formatted value (e.g. "120ms", "2m 45s")
 #: includes/analyse-admin.php:231

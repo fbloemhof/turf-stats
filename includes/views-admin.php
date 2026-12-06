@@ -1549,7 +1549,7 @@ function turf_render_screen_breakdown( $days ) {
 		$class = turf_screen_device_class( $width );
 
 		return $class ? $label . ' · ' . turf_device_class_label( $class ) : $label;
-	} );
+	}, 0, array( 'share' => true ) );
 }
 
 /**
@@ -1929,17 +1929,34 @@ function turf_get_top_internal_referrers( $days, $limit = 10 ) {
  *                                  every row; any positive N caps the initial
  *                                  reveal at N (the existing postbox-more JS adds
  *                                  the toggle when there are more rows than N).
+ * @param array    $args {
+ *     Optional.
+ *
+ *     @type bool $share          Show each row's share of visitors inline, next
+ *                                to the counts. Meant for the short boxes
+ *                                (device, browser, ...) where the split is the
+ *                                point; long lists keep it in the tooltip only.
+ *     @type bool $scale_to_total Size the bars as a share of the total instead
+ *                                of relative to the biggest row, so a 51/49
+ *                                split doesn't show the top row as a full bar.
+ *                                The visitors fill then matches the inline %.
+ * }
  */
-function turf_render_breakdown_rows( $rows, $label_callback, $visible = 0 ) {
+function turf_render_breakdown_rows( $rows, $label_callback, $visible = 0, $args = array() ) {
 	// No output at all when empty, so turf_maybe_add_meta_box() can drop the
 	// whole box instead of showing an empty "No data yet" placeholder.
 	if ( ! $rows ) {
 		return;
 	}
 
-	$views_list  = array_map( 'intval', wp_list_pluck( $rows, 'views' ) );
-	$total_views = array_sum( $views_list );
-	$max_views   = $views_list ? max( 1, max( $views_list ) ) : 1;
+	$args = wp_parse_args( $args, array( 'share' => false, 'scale_to_total' => false ) );
+
+	$views_list     = array_map( 'intval', wp_list_pluck( $rows, 'views' ) );
+	$total_views    = array_sum( $views_list );
+	$max_views      = $views_list ? max( 1, max( $views_list ) ) : 1;
+	// Visitors are counted per row, so someone seen on two browsers counts in
+	// both rows. The sum is still the right base for "how are they split".
+	$total_visitors = array_sum( array_map( 'intval', wp_list_pluck( $rows, 'visitors' ) ) );
 
 	// Wrapper so the before-paint collapse CSS and the "Show more" toggle can
 	// target exactly these bar-rows (the .inside can also hold a description
@@ -1950,17 +1967,24 @@ function turf_render_breakdown_rows( $rows, $label_callback, $visible = 0 ) {
 	foreach ( $rows as $row ) :
 		$views        = (int) $row->views;
 		$visitors     = (int) $row->visitors;
-		$views_pct    = (int) round( ( $views / $max_views ) * 100 );
-		$visitors_pct = (int) round( ( $visitors / $max_views ) * 100 );
-		$share        = $total_views ? (int) round( ( $views / $total_views ) * 100 ) : 0;
-		// The row's own tooltip still spells out the percentage share, which
-		// doesn't fit next to the numbers without crowding the row.
+		$share          = $total_views ? (int) round( ( $views / $total_views ) * 100 ) : 0;
+		$visitors_share = $total_visitors ? (int) round( ( $visitors / $total_visitors ) * 100 ) : 0;
+		if ( $args['scale_to_total'] ) {
+			$views_pct    = $share;
+			$visitors_pct = $visitors_share;
+		} else {
+			$views_pct    = (int) round( ( $views / $max_views ) * 100 );
+			$visitors_pct = (int) round( ( $visitors / $max_views ) * 100 );
+		}
+		// The tooltip spells out both shares; only the short boxes also show
+		// the visitors share inline (see $args['share']).
 		$tooltip_text = sprintf(
-			/* translators: 1: number of views, 2: percentage share of total views, 3: number of unique visitors */
-			__( '%1$s views (%2$d%%) · %3$s visitors', 'turf-stats' ),
+			/* translators: 1: number of views, 2: percentage share of total views, 3: number of unique visitors, 4: percentage share of total visitors */
+			__( '%1$s views (%2$d%%) · %3$s visitors (%4$d%%)', 'turf-stats' ),
 			number_format_i18n( $views ),
 			$share,
-			number_format_i18n( $visitors )
+			number_format_i18n( $visitors ),
+			$visitors_share
 		);
 		?>
 		<div class="bk-stats-bar-row" title="<?php echo esc_attr( $tooltip_text ); ?>">
@@ -1968,6 +1992,9 @@ function turf_render_breakdown_rows( $rows, $label_callback, $visible = 0 ) {
 			<span class="bk-stats-bar-row__fill bk-stats-bar-row__fill--visitors" style="width:<?php echo (int) $visitors_pct; ?>%"></span>
 			<span class="bk-stats-bar-row__label"><?php echo esc_html( call_user_func( $label_callback, $row->label ) ); ?></span>
 			<span class="bk-stats-bar-row__value">
+				<?php if ( $args['share'] ) : ?>
+					<span class="bk-stats-bar-row__value-share"><?php echo esc_html( number_format_i18n( $visitors_share ) . '%' ); ?></span>
+				<?php endif; ?>
 				<span class="bk-stats-bar-row__value-views"><?php echo esc_html( number_format_i18n( $views ) ); ?></span>
 				<span class="bk-stats-bar-row__value-visitors"><?php echo esc_html( number_format_i18n( $visitors ) ); ?></span>
 			</span>
@@ -1981,9 +2008,16 @@ function turf_render_breakdown_rows( $rows, $label_callback, $visible = 0 ) {
 function turf_render_breakdown( $column, $days, $exclude_empty = false ) {
 	$rows = turf_get_breakdown( $column, $days, $exclude_empty );
 
+	// Short device/software lists: the split is what matters, so show the
+	// share inline. Device type has 2-3 rows, so its bars show the share too.
+	$args = array(
+		'share'          => in_array( $column, array( 'device_type', 'browser', 'os' ), true ),
+		'scale_to_total' => 'device_type' === $column,
+	);
+
 	turf_render_breakdown_rows( $rows, function ( $raw ) use ( $column ) {
 		return turf_breakdown_label( $column, $raw );
-	} );
+	}, 0, $args );
 
 	// Export is scoped to device/browser/os only (not language/country/utm_*)
 	// - see turf_ajax_export_breakdown()'s own whitelist.
@@ -2008,7 +2042,7 @@ function turf_render_display_mode_breakdown( $days ) {
 
 	turf_render_breakdown_rows( $rows, function ( $raw ) {
 		return turf_breakdown_label( 'display_mode', $raw );
-	} );
+	}, 0, array( 'share' => true, 'scale_to_total' => true ) );
 
 	if ( $rows ) {
 		echo '<p class="description">' . esc_html__( '"Standalone" means the page was opened from an installed PWA (Add to Home Screen / Install app) - detected live in the browser, not a true install count. Someone who installs the app but never opens it standalone isn\'t counted here, and this is unrelated to the "App / REST API" source used by companion-app integrations elsewhere on this page.', 'turf-stats' ) . '</p>';
@@ -2353,6 +2387,7 @@ function turf_admin_inline_css() {
 		.bk-stats-bar-row__fill--views { background: color-mix(in srgb, var(--wp-admin-theme-color, #2271b1) 12%, #f6f7f7); }
 		.bk-stats-bar-row__fill--visitors { background: color-mix(in srgb, var(--wp-admin-theme-color, #2271b1) 22%, #f6f7f7); }
 		.bk-stats-bar-row__value { position: relative; z-index: 1; flex-shrink: 0; display: flex; align-items: baseline; gap: 6px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+		.bk-stats-bar-row__value-share { color: #646970; font-size: 12px; }
 		.bk-stats-bar-row__value-views { color: #1d2327; font-weight: 600; }
 		.bk-stats-bar-row__value-visitors { position: relative; padding-left: 12px; color: #646970; font-weight: 400; font-size: 12px; }
 		/* Small tick in the visitors bar's own color - the only visual cue
