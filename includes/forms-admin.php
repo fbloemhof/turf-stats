@@ -65,7 +65,7 @@ function turf_forms_render_top_forms( $days ) {
 				<?php
 				$label      = $row->form_title ?: ( turf_forms_plugin_label( $row->plugin ) . ' #' . $row->form_id );
 				$conversion = '—';
-				$post_id    = $row->last_page_path ? url_to_postid( home_url( $row->last_page_path ) ) : 0;
+				$post_id    = $row->last_page_path ? turf_path_to_post_id( $row->last_page_path ) : 0;
 
 				if ( $post_id ) {
 					global $wpdb;

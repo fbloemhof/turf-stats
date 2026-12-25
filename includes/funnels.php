@@ -127,109 +127,127 @@ function turf_funnel_step_label( $step ) {
 }
 
 /**
- * (visitor_hash, timestamp) rows of one step within the period, capped at
- * turf_session_row_limit() like the session reconstruction. A view step
- * matches the post/page its path resolves to, or - for archives, the agenda
- * and other non-post pages - the recorded path of an "other" page view.
- *
- * @return object[] Each with ->visitor_hash and ->at (UTC 'Y-m-d H:i:s').
+ * The post/page a path leads to, or 0. url_to_postid() alone isn't enough: for
+ * an archive like The Events Calendar's /events/ it can come back with an
+ * unrelated attachment, so its answer only counts when that post's own
+ * permalink is the same path.
  */
-function turf_funnel_step_rows( $step, $days ) {
-	global $wpdb;
+function turf_path_to_post_id( $path ) {
+	$url     = home_url( $path );
+	$post_id = url_to_postid( $url );
+
+	if ( ! $post_id ) {
+		return 0;
+	}
+
+	$permalink = turf_sanitize_path( (string) get_permalink( $post_id ) );
+
+	return untrailingslashit( $permalink ) === untrailingslashit( turf_sanitize_path( $url ) ) ? (int) $post_id : 0;
+}
+
+/**
+ * SQL for "this row is step $index of the funnel, reached by going through
+ * every step before it": the step's own condition, plus an EXISTS on the
+ * previous step by the same visitor at most turf_funnel_step_window()
+ * earlier, which in turn requires the step before that, and so on. Every
+ * earlier occurrence is considered, so a first click that went nowhere
+ * doesn't hide a later one that went all the way.
+ *
+ * A view step matches the post/page its path resolves to, or - for archives,
+ * the agenda and other non-post pages - the recorded path of an "other" page
+ * view.
+ *
+ * @return array{0: string, 1: string, 2: array, 3: string} [ $table, $where,
+ *         $params, $time_column ]; the table's alias is "s$index".
+ */
+function turf_funnel_step_sql( array $steps, $index, $days ) {
+	$step  = $steps[ $index ];
+	$alias = 's' . (int) $index;
 
 	switch ( $step['type'] ) {
 		case 'click':
 			$table  = turf_clicks_table();
 			$column = 'clicked_at';
-			$where  = 'click_key = %s' . turf_clicks_not_flagged_sql();
+			$where  = "$alias.click_key = %s AND NOT " . turf_visitor_flagged_sql( "$alias.visitor_hash", "$alias.clicked_at" );
 			$params = array( $step['key'] );
 			break;
 
 		case 'view':
 			$table   = turf_table();
 			$column  = 'viewed_at';
-			$post_id = url_to_postid( home_url( $step['path'] ) );
+			$post_id = turf_path_to_post_id( $step['path'] );
 
 			if ( $post_id ) {
-				$where  = 'post_id = %d';
+				$where  = "$alias.post_id = %d";
 				$params = array( $post_id );
 			} else {
-				$where  = 'page_type IS NOT NULL AND path = %s';
+				$where  = "$alias.page_type IS NOT NULL AND $alias.path = %s";
 				$params = array( $step['path'] );
 			}
 
-			$where .= turf_not_suspect_sql();
+			$where .= turf_not_suspect_sql( $alias );
 			break;
 
 		default:
 			$table  = turf_forms_table();
 			$column = 'submitted_at';
-			$where  = 'form_id = %s';
+			$where  = "$alias.form_id = %s";
 			$params = array( $step['form_id'] );
 
 			if ( '' !== $step['plugin'] ) {
-				$where   .= ' AND plugin = %s';
+				$where   .= " AND $alias.plugin = %s";
 				$params[] = $step['plugin'];
 			}
 	}
 
-	list( $where_date, $date_params ) = turf_period_where_sql( $days, $column );
+	list( $where_date, $date_params ) = turf_period_where_sql( $days, "$alias.$column" );
 
-	return $wpdb->get_results( $wpdb->prepare(
-		"SELECT visitor_hash, $column AS at FROM $table
-		WHERE $where AND visitor_hash != '' $where_date
-		ORDER BY $column
-		LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own-prefix table, literal column and conditions.
-		array_merge( $params, $date_params, array( turf_session_row_limit() ) )
-	) );
+	$where .= " AND $alias.visitor_hash != '' $where_date";
+	$params = array_merge( $params, $date_params );
+
+	if ( $index > 0 ) {
+		list( $prev_table, $prev_where, $prev_params, $prev_column ) = turf_funnel_step_sql( $steps, $index - 1, $days );
+
+		$prev     = 's' . ( $index - 1 );
+		$where   .= " AND EXISTS (
+			SELECT 1 FROM $prev_table $prev
+			WHERE $prev.visitor_hash = $alias.visitor_hash
+			AND $prev.$prev_column BETWEEN $alias.$column - INTERVAL %d SECOND AND $alias.$column
+			AND $prev_where
+		)";
+		$params[] = turf_funnel_step_window();
+		$params   = array_merge( $params, $prev_params );
+	}
+
+	return array( $table, $where, $params, $column );
 }
 
 /**
- * Visitors reaching each step of $funnel in the period. A visitor reaches
- * step N when they did step N within turf_funnel_step_window() after a
- * moment at which they had reached step N-1 - every earlier occurrence is
- * considered, so a first click that went nowhere doesn't hide a later one
- * that went all the way.
+ * Visitors reaching each step of $funnel in the period (see
+ * turf_funnel_step_sql()). Counted in SQL, over every row of the period.
  *
  * @return int[] Visitor count per step, same order as $funnel['steps'].
  */
 function turf_compute_funnel( $funnel, $days ) {
 	return turf_stats_cached( array( 'funnel', $funnel, $days ), function () use ( $funnel, $days ) {
-		$window  = turf_funnel_step_window();
-		$reached = null; // visitor_hash => sorted timestamps at which the previous step was reached
-		$counts  = array();
+		global $wpdb;
 
-		foreach ( $funnel['steps'] as $step ) {
-			$times = array();
+		$steps  = array_values( $funnel['steps'] );
+		$counts = array();
 
-			foreach ( turf_funnel_step_rows( $step, $days ) as $row ) {
-				$times[ $row->visitor_hash ][] = strtotime( $row->at . ' UTC' );
+		foreach ( array_keys( $steps ) as $index ) {
+			// Nobody got this far, so nobody gets further.
+			if ( $index > 0 && 0 === $counts[ $index - 1 ] ) {
+				$counts[] = 0;
+				continue;
 			}
 
-			if ( null !== $reached ) {
-				foreach ( $times as $hash => $step_times ) {
-					$previous = $reached[ $hash ] ?? array();
-					$kept     = array();
+			list( $table, $where, $params ) = turf_funnel_step_sql( $steps, $index, $days );
 
-					foreach ( $step_times as $t ) {
-						foreach ( $previous as $p ) {
-							if ( $p <= $t && $t - $p <= $window ) {
-								$kept[] = $t;
-								break;
-							}
-						}
-					}
-
-					if ( $kept ) {
-						$times[ $hash ] = $kept;
-					} else {
-						unset( $times[ $hash ] );
-					}
-				}
-			}
-
-			$reached  = $times;
-			$counts[] = count( $reached );
+			$counts[] = (int) $wpdb->get_var( $wpdb->prepare(
+				"SELECT COUNT( DISTINCT s$index.visitor_hash ) FROM $table s$index WHERE $where", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own-prefix tables, literal columns and conditions.
+				$params
+			) );
 		}
 
 		return $counts;
