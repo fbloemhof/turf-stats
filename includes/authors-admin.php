@@ -64,9 +64,18 @@ function turf_get_author_breakdown( $days, $limit = 15 ) {
 		array_merge( $author_ids, $post_types )
 	), OBJECT_K );
 
+	$medians = turf_get_medians(
+		"SELECT p.post_author AS grp, v.duration_seconds AS val
+		FROM {$table} v
+		INNER JOIN $wpdb->posts p ON p.ID = v.post_id
+		WHERE p.post_author IN ($placeholders_authors) AND p.post_type IN ($placeholders) AND v.duration_seconds IS NOT NULL",
+		array_merge( $author_ids, $post_types )
+	);
+
 	foreach ( $rows as $row ) {
 		$eng                = $engagement[ $row->author_id ] ?? null;
 		$row->avg_duration   = $eng ? $eng->avg_duration : null;
+		$row->median_duration = $medians[ $row->author_id ] ?? null;
 		$row->avg_scroll     = $eng ? $eng->avg_scroll : null;
 	}
 
@@ -102,7 +111,7 @@ function turf_render_author_breakdown( $days ) {
 					<td><?php echo esc_html( $name ); ?></td>
 					<td><?php echo (int) $row->posts; ?></td>
 					<td><?php echo (int) $row->views; ?></td>
-					<td><?php echo esc_html( turf_format_duration( $avg_duration ) ); ?></td>
+					<td><?php echo esc_html( turf_format_duration_with_median( $avg_duration, $row->median_duration ?? null ) ); ?></td>
 					<td><?php echo esc_html( turf_format_scroll( $avg_scroll ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>

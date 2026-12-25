@@ -80,8 +80,9 @@ function turf_stream_csv( $filename, array $rows, array $columns_map ) {
  *
  * @param string $action     wp_ajax_ action name, e.g. 'turf_export_top_pages'.
  * @param array  $extra_args Extra query args the handler needs (e.g. 'post_type', 'column').
+ * @param string $label      Button text, default "Export CSV".
  */
-function turf_render_export_link( $action, array $extra_args = array() ) {
+function turf_render_export_link( $action, array $extra_args = array(), $label = '' ) {
 	$args = array_merge( $extra_args, array(
 		'action'  => $action,
 		'_wpnonce' => wp_create_nonce( 'turf_export' ),
@@ -96,7 +97,7 @@ function turf_render_export_link( $action, array $extra_args = array() ) {
 	$url = add_query_arg( $args, admin_url( 'admin-ajax.php' ) );
 	?>
 	<div class="turf-export-link-wrap">
-		<a class="button button-small" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Export CSV', 'turf-stats' ); ?></a>
+		<a class="button button-small" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( '' !== $label ? $label : __( 'Export CSV', 'turf-stats' ) ); ?></a>
 	</div>
 	<?php
 }
@@ -183,6 +184,9 @@ function turf_ajax_export_top_pages() {
 		},
 		__( 'Avg. reading time (s)', 'turf-stats' ) => function ( $row ) {
 			return isset( $row->avg_duration ) && is_numeric( $row->avg_duration ) ? (int) round( $row->avg_duration ) : '';
+		},
+		__( 'Median reading time (s)', 'turf-stats' ) => function ( $row ) {
+			return $row->median_duration ?? '';
 		},
 		__( 'Avg. scroll depth (%)', 'turf-stats' ) => function ( $row ) {
 			return isset( $row->avg_scroll ) && is_numeric( $row->avg_scroll ) ? (int) round( $row->avg_scroll ) : '';

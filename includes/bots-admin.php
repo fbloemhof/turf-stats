@@ -63,7 +63,8 @@ function turf_bots_register_metaboxes() {
 
 /**
  * The most frequent user-agents behind "Other bot" for the period, summed
- * from the per-day samples (includes/bots.php). Whole UTC days only, and
+ * from the per-day samples (includes/bots.php). Whole UTC days only, matched to
+ * the period's calendar days, and
  * since each finished day keeps only its top few user-agents, this is a
  * sample rather than a complete count.
  */
@@ -72,6 +73,19 @@ function turf_bots_get_other_agents( $days, $limit = 10 ) {
 	$table = turf_bot_agents_table();
 
 	list( $where_sql, $date_params ) = turf_period_where_sql( $days, 'day' );
+
+	// The bounds are moments (site midnight in UTC), the column is a date:
+	// compare with the site's calendar day, or a site west of UTC would miss
+	// the first day and get one from after the period.
+	if ( $date_params ) {
+		$where_sql      = 'AND day >= %s';
+		$date_params[0] = get_date_from_gmt( $date_params[0], 'Y-m-d' );
+
+		if ( isset( $date_params[1] ) ) {
+			$where_sql     .= ' AND day <= %s';
+			$date_params[1] = wp_date( 'Y-m-d', strtotime( $date_params[1] . ' UTC' ) - 1 );
+		}
+	}
 
 	return $wpdb->get_results( $wpdb->prepare(
 		"SELECT user_agent AS label, SUM(hits) AS total FROM $table WHERE 1=1 $where_sql GROUP BY agent_hash, user_agent ORDER BY total DESC LIMIT %d",

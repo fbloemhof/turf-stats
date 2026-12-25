@@ -417,17 +417,56 @@ function turf_get_requested_days( $default_period = '7' ) {
 }
 
 /**
- * SQL-ready (UTC, 'Y-m-d 00:00:00') start-of-period boundary - the
+ * SQL-ready (UTC, 'Y-m-d H:i:s') start-of-period boundary - the
  * midnight-aligned "since the start of this period" pattern used by every
  * breakdown/listing query throughout the admin pages. Today's midnight for
- * TURF_PERIOD_TODAY / a fixed date, otherwise midnight $days days ago.
+ * TURF_PERIOD_TODAY / a fixed date, otherwise midnight $days days ago, both
+ * in the site timezone.
  */
 function turf_period_start_sql_date( $days ) {
 	if ( TURF_PERIOD_TODAY === $days ) {
 		return turf_local_midnight_utc( 0 );
 	}
 
-	return gmdate( 'Y-m-d 00:00:00', strtotime( "-{$days} days" ) );
+	return turf_local_midnight_utc( $days );
+}
+
+/**
+ * SQL expression for a UTC DATETIME column in the site timezone, e.g. to
+ * group by DATE() or HOUR() of it. Follows DST: the offsets come from PHP's
+ * own timezone data as a CASE on the column, since CONVERT_TZ() with a named
+ * zone needs MySQL's timezone tables, which many hosts don't load.
+ *
+ * @param string $column    UTC DATETIME column or alias, internal literal.
+ * @param string $since_utc Start ('Y-m-d H:i:s', UTC) of the rows it's used
+ *                          on, so only DST changes from then on end up in the
+ *                          query. Default: the last ten years.
+ */
+function turf_local_time_sql( $column, $since_utc = '' ) {
+	$tz    = wp_timezone();
+	$since = $since_utc ? strtotime( $since_utc . ' UTC' ) : time() - 10 * YEAR_IN_SECONDS;
+
+	// The first entry is the offset in force at $since, then one per DST
+	// change. Empty/false for a manual "UTC+2" setting, which never changes.
+	$transitions = $tz->getTransitions( $since, time() + DAY_IN_SECONDS );
+
+	if ( ! $transitions ) {
+		$offset = $tz->getOffset( new DateTime( 'now', new DateTimeZone( 'UTC' ) ) );
+		return "( $column + INTERVAL $offset SECOND )";
+	}
+
+	$whens = '';
+	$count = count( $transitions );
+
+	for ( $i = 1; $i < $count; $i++ ) {
+		$whens .= sprintf( " WHEN $column < '%s' THEN %d", gmdate( 'Y-m-d H:i:s', $transitions[ $i ]['ts'] ), $transitions[ $i - 1 ]['offset'] );
+	}
+
+	$offset = (int) $transitions[ $count - 1 ]['offset'];
+
+	return '' === $whens
+		? "( $column + INTERVAL $offset SECOND )"
+		: "( $column + INTERVAL ( CASE$whens ELSE $offset END ) SECOND )";
 }
 
 /**
@@ -646,14 +685,15 @@ function turf_get_daily_site_totals_ending_on( $days ) {
 	// leaving 6 of the 7 bars zero-filled (the chart would look like only
 	// "today, plus a sliver of yesterday" under a non-UTC site timezone).
 	list( $start, $end ) = turf_day_window( $days, 6, 0 );
+	$local = turf_local_time_sql( 'v.viewed_at', $start );
 
 	$results = $wpdb->get_results( $wpdb->prepare(
-		"SELECT DATE(v.viewed_at) AS day, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors
+		"SELECT DATE($local) AS day, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors
 		FROM $table v
 		$join
 		WHERE $where
 		AND v.viewed_at >= %s AND v.viewed_at < %s
-		GROUP BY DATE(v.viewed_at)",
+		GROUP BY day", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $local is built from literals only.
 		array_merge( $params, array( $start, $end ) )
 	), OBJECT_K );
 

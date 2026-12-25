@@ -40,8 +40,8 @@ function turf_session_gap_seconds() {
 /**
  * Cap on rows pulled into PHP when the database can't sessionize in SQL (see
  * turf_sessions_in_sql()) - bounds memory use on a site with a very large
- * view log. Also caps the search-outcome and funnel lookups, which read rows
- * the same way.
+ * view log. Also caps the search-outcome lookup, which reads rows the same
+ * way.
  */
 function turf_session_row_limit() {
 	return (int) apply_filters( 'turf_session_row_limit', 20000 );
@@ -299,21 +299,19 @@ function turf_session_pairs( $days ) {
 	$pairs = array();
 
 	if ( turf_sessions_in_sql() ) {
-		// The site's current UTC offset; a DST change inside the period shifts
-		// visits within an hour of midnight by one day at most.
-		$offset = wp_timezone()->getOffset( new DateTime( 'now', new DateTimeZone( 'UTC' ) ) );
+		$date_params = turf_period_where_sql( $days )[1];
+		$local       = turf_local_time_sql( 'sess_start', $date_params[0] ?? '' );
 
 		$rows = turf_session_sql_results(
 			$days,
 			"SELECT page_key, COALESCE( next_key, '' ) AS next_key,
-				CASE WHEN pos = len THEN DATE( sess_start + INTERVAL %d SECOND ) ELSE '' END AS start_day,
+				CASE WHEN pos = len THEN DATE( $local ) ELSE '' END AS start_day,
 				COUNT(*) AS views,
 				SUM( pos = 1 ) AS landings,
 				SUM( pos = 1 AND len = 1 ) AS bounces,
 				SUM( CASE WHEN pos = len THEN TIMESTAMPDIFF( SECOND, sess_start, viewed_at ) + COALESCE( duration_seconds, 0 ) ELSE 0 END ) AS session_seconds
 			FROM turf_steps
-			GROUP BY page_key, next_key, start_day",
-			array( $offset )
+			GROUP BY page_key, next_key, start_day"
 		);
 
 		foreach ( $rows as $row ) {
@@ -453,6 +451,96 @@ function turf_get_avg_session_seconds( $days ) {
 	}
 
 	return (int) round( $totals['seconds'] / $totals['sessions'] );
+}
+
+/**
+ * Median of a value per group. The average of reading and load times is
+ * pulled up by a few tabs left open for half an hour; the median is what the
+ * visitor in the middle did. MySQL has no MEDIAN(), so this numbers the values
+ * with window functions - on a database server without those (see
+ * turf_sessions_in_sql()) there is no median and the result is empty.
+ *
+ * @param string $rows_sql Query returning grp and val columns, val never NULL.
+ *                         Built from literals and placeholders only.
+ * @param array  $params   Values for the placeholders, those of $with first.
+ * @param string $with     Optional WITH clause that $rows_sql reads from.
+ * @return int[] grp => median, rounded.
+ */
+function turf_get_medians( $rows_sql, array $params, $with = '' ) {
+	if ( ! turf_sessions_in_sql() ) {
+		return array();
+	}
+
+	global $wpdb;
+
+	// The middle row, or the middle two for an even count.
+	$rows = $wpdb->get_results( $wpdb->prepare(
+		"$with SELECT r.grp, AVG( r.val ) AS median
+		FROM (
+			SELECT i.grp, i.val,
+				ROW_NUMBER() OVER ( PARTITION BY i.grp ORDER BY i.val ) AS rn,
+				COUNT(*) OVER ( PARTITION BY i.grp ) AS cnt
+			FROM ( $rows_sql ) i
+		) r
+		WHERE r.rn BETWEEN FLOOR( ( r.cnt + 1 ) / 2 ) AND FLOOR( ( r.cnt + 2 ) / 2 )
+		GROUP BY r.grp", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- see the docblock.
+		$params
+	) );
+
+	$medians = array();
+	foreach ( (array) $rows as $row ) {
+		$medians[ $row->grp ] = (int) round( $row->median );
+	}
+
+	return $medians;
+}
+
+/**
+ * Median counterpart to turf_get_avg_session_seconds(), over the same visits
+ * - including those without any measured time, which count as 0 there too.
+ */
+function turf_get_median_session_seconds( $days ) {
+	if ( 0 === $days ) {
+		return null;
+	}
+
+	$median = turf_stats_cached( array( 'median_session_seconds', $days, turf_sessions_in_sql() ), function () use ( $days ) {
+		if ( turf_sessions_in_sql() ) {
+			list( $with, $params ) = turf_session_steps_cte( $days );
+
+			// Reads turf_numbered rather than turf_steps: a visit's first and
+			// last view are all it needs, not every step's neighbours. The last
+			// view's duration is the tail of a sortable "time, id, duration".
+			$medians = turf_get_medians(
+				"SELECT 1 AS grp,
+					TIMESTAMPDIFF( SECOND, MIN( n.viewed_at ), MAX( n.viewed_at ) )
+					+ CAST( RIGHT( MAX( CONCAT( n.viewed_at, LPAD( n.id, 20, '0' ), LPAD( COALESCE( n.duration_seconds, 0 ), 10, '0' ) ) ), 10 ) AS UNSIGNED ) AS val
+				FROM turf_numbered n
+				GROUP BY n.visitor_hash, n.sess",
+				$params,
+				$with
+			);
+
+			return $medians[1] ?? '';
+		}
+
+		$seconds = array();
+		foreach ( turf_session_php_sessions( $days ) as $session ) {
+			$last      = end( $session );
+			$seconds[] = $last['time'] - $session[0]['time'] + $last['duration'];
+		}
+
+		if ( ! $seconds ) {
+			return '';
+		}
+
+		sort( $seconds );
+		$count = count( $seconds );
+
+		return (int) round( ( $seconds[ (int) floor( ( $count - 1 ) / 2 ) ] + $seconds[ (int) floor( $count / 2 ) ] ) / 2 );
+	} );
+
+	return '' === $median ? null : (int) $median;
 }
 
 /**

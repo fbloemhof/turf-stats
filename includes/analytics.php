@@ -11,11 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 7x24 grid of view counts by weekday (0 = Monday) and hour of day, in the
  * site's own local time (not UTC, which is how viewed_at is stored) - a
- * raw-UTC heatmap would be meaningless to whoever reads it. Uses a single
- * fixed UTC offset for the whole query rather than per-row DST-aware
- * conversion, since that needs MySQL's timezone tables to be loaded (not
- * guaranteed) - acceptable to be off by an hour for rows from the "other"
- * side of a DST change.
+ * raw-UTC heatmap would be meaningless to whoever reads it.
  */
 function turf_get_peak_hours( $days ) {
 	return turf_stats_cached( array( 'peak_hours', $days ), function () use ( $days ) {
@@ -23,11 +19,9 @@ function turf_get_peak_hours( $days ) {
 		$table = turf_table();
 		list( $join, $where, $params ) = turf_site_join_and_where();
 
-		$offset_seconds = (int) round( ( (float) get_option( 'gmt_offset' ) ) * HOUR_IN_SECONDS );
-		$local_expr     = "DATE_ADD(v.viewed_at, INTERVAL $offset_seconds SECOND)";
-
 		list( $where_date, $date_params ) = turf_period_where_sql( $days, 'v.viewed_at' );
-		$params = array_merge( $params, $date_params );
+		$params     = array_merge( $params, $date_params );
+		$local_expr = turf_local_time_sql( 'v.viewed_at', $date_params[0] ?? '' );
 
 		$rows = $wpdb->get_results( $wpdb->prepare(
 			"SELECT WEEKDAY($local_expr) AS weekday, HOUR($local_expr) AS hour, COUNT(*) AS views

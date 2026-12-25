@@ -524,21 +524,21 @@ function turf_get_daily_site_totals( $days ) {
 	}
 
 	$start = turf_period_start_sql_date( $days );
+	$local = turf_local_time_sql( 'v.viewed_at', $start );
 
 	$results = $wpdb->get_results( $wpdb->prepare(
-		"SELECT DATE(v.viewed_at) AS day, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors
+		"SELECT DATE($local) AS day, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors
 		FROM $table v
 		$join
 		WHERE $where
 		AND v.viewed_at >= %s
-		GROUP BY DATE(v.viewed_at)",
+		GROUP BY day", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $local is built from literals only.
 		array_merge( $params, array( $start ) )
 	), OBJECT_K );
 
 	$daily = array();
-	for ( $i = $days - 1; $i >= 0; $i-- ) {
-		$date = gmdate( 'Y-m-d', strtotime( "-$i days" ) );
-		$row  = isset( $results[ $date ] ) ? $results[ $date ] : null;
+	foreach ( turf_get_trend_date_list( $days ) as $date ) {
+		$row = isset( $results[ $date ] ) ? $results[ $date ] : null;
 
 		$daily[] = array(
 			'date'     => $date,
@@ -575,14 +575,15 @@ function turf_get_daily_site_totals_for_range( $start_ymd, $end_ymd ) {
 
 	$start_utc = ( clone $start_dt )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 	$end_utc   = ( clone $end_dt )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+	$local     = turf_local_time_sql( 'v.viewed_at', $start_utc );
 
 	$results = $wpdb->get_results( $wpdb->prepare(
-		"SELECT DATE(v.viewed_at) AS day, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors
+		"SELECT DATE($local) AS day, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors
 		FROM $table v
 		$join
 		WHERE $where
 		AND v.viewed_at >= %s AND v.viewed_at < %s
-		GROUP BY DATE(v.viewed_at)",
+		GROUP BY day", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $local is built from literals only.
 		array_merge( $params, array( $start_utc, $end_utc ) )
 	), OBJECT_K );
 
@@ -702,7 +703,7 @@ function turf_render_change_badge( $change ) {
  * inner markup into an existing, already-wrapped box - see
  * turf_ajax_overview_stats()).
  */
-function turf_render_stat_box_inner( $label, $value, $change, $suffix = '', $preformatted = false ) {
+function turf_render_stat_box_inner( $label, $value, $change, $suffix = '', $preformatted = false, $note = '' ) {
 	// $preformatted values (e.g. "2m 45s", "1,6") are already display-ready
 	// strings - don't run them through turf_format_compact_number(), which
 	// expects a bare number.
@@ -713,24 +714,49 @@ function turf_render_stat_box_inner( $label, $value, $change, $suffix = '', $pre
 	<?php if ( false !== $change ) : ?>
 		<?php turf_render_change_badge( $change ); ?>
 	<?php endif; ?>
+	<?php if ( '' !== $note ) : ?>
+		<span class="bk-stats-box__note"><?php echo esc_html( $note ); ?></span>
+	<?php endif; ?>
 	<?php
+}
+
+/**
+ * "median 25s" line under an average in a stat box, '' without a median.
+ *
+ * @param string|null $formatted The median, already formatted.
+ */
+function turf_median_note( $formatted ) {
+	/* translators: %s: median value, e.g. "25s" */
+	return null === $formatted ? '' : sprintf( __( 'median %s', 'turf-stats' ), $formatted );
+}
+
+function turf_visit_time_note( $days ) {
+	$median = turf_get_median_session_seconds( $days );
+
+	return turf_median_note( null === $median ? null : turf_format_duration( $median ) );
+}
+
+function turf_load_time_note( $days ) {
+	$median = turf_get_median_load_time_ms( $days );
+
+	return turf_median_note( null === $median ? null : turf_format_load_time( $median ) );
 }
 
 /**
  * @param string $key Optional - when set, the box gets id="turf-stat-$key"
  *                     so the AJAX refresh script can find and update it.
  */
-function turf_render_stat_box( $label, $value, $change, $suffix = '', $key = '', $preformatted = false ) {
+function turf_render_stat_box( $label, $value, $change, $suffix = '', $key = '', $preformatted = false, $note = '' ) {
 	?>
 	<div class="bk-stats-box"<?php echo $key ? ' id="turf-stat-' . esc_attr( $key ) . '"' : ''; ?>>
-		<?php turf_render_stat_box_inner( $label, $value, $change, $suffix, $preformatted ); ?>
+		<?php turf_render_stat_box_inner( $label, $value, $change, $suffix, $preformatted, $note ); ?>
 	</div>
 	<?php
 }
 
-function turf_capture_stat_box_inner( $label, $value, $change, $suffix = '', $preformatted = false ) {
+function turf_capture_stat_box_inner( $label, $value, $change, $suffix = '', $preformatted = false, $note = '' ) {
 	ob_start();
-	turf_render_stat_box_inner( $label, $value, $change, $suffix, $preformatted );
+	turf_render_stat_box_inner( $label, $value, $change, $suffix, $preformatted, $note );
 	return ob_get_clean();
 }
 
@@ -837,7 +863,7 @@ function turf_ajax_overview_stats() {
 		$avg_seconds = turf_get_avg_session_seconds( $days );
 
 		if ( null !== $avg_seconds ) {
-			$boxes['duur'] = turf_capture_stat_box_inner( __( 'Avg. time/visit', 'turf-stats' ), turf_format_duration( $avg_seconds ), false, '', true );
+			$boxes['duur'] = turf_capture_stat_box_inner( __( 'Avg. time/visit', 'turf-stats' ), turf_format_duration( $avg_seconds ), false, '', true, turf_visit_time_note( $days ) );
 		}
 
 		// Always included (turf_format_load_time( null ) renders '—'), unlike
@@ -845,7 +871,7 @@ function turf_ajax_overview_stats() {
 		// already exist in the DOM, so a key that comes and goes would either
 		// never appear (absent at page load) or go stale (absent from a later
 		// response) - see js/overview-refresh.js.
-		$boxes['laadtijd'] = turf_capture_stat_box_inner( __( 'Avg. load time', 'turf-stats' ), turf_format_load_time( turf_get_avg_load_time_ms( $days ) ), false, '', true );
+		$boxes['laadtijd'] = turf_capture_stat_box_inner( __( 'Avg. load time', 'turf-stats' ), turf_format_load_time( turf_get_avg_load_time_ms( $days ) ), false, '', true, turf_load_time_note( $days ) );
 	}
 
 	wp_send_json_success( array( 'boxes' => $boxes ) );
@@ -870,7 +896,7 @@ function turf_render_overview( $days ) {
 				<?php turf_render_stat_box( __( 'Visitors', 'turf-stats' ), $totals['visitors'], false, '', 'bezoekers' ); ?>
 				<?php turf_render_stat_box( __( 'Comments', 'turf-stats' ), $comments, false, '', 'reacties' ); ?>
 			</div>
-			<?php turf_render_export_link( 'turf_export_overview' ); ?>
+			<?php turf_render_overview_export_links(); ?>
 		</div>
 		<?php
 		return;
@@ -889,7 +915,7 @@ function turf_render_overview( $days ) {
 			</div>
 			<?php turf_render_hourly_visitors_chart( $days ); ?>
 			<?php turf_render_daily_chart( turf_get_daily_site_totals( $days ) ); ?>
-			<?php turf_render_export_link( 'turf_export_overview' ); ?>
+			<?php turf_render_overview_export_links(); ?>
 		</div>
 		<?php
 		return;
@@ -915,7 +941,7 @@ function turf_render_overview( $days ) {
 		</div>
 
 		<?php turf_render_daily_chart( $daily ); ?>
-		<?php turf_render_export_link( 'turf_export_overview' ); ?>
+		<?php turf_render_overview_export_links(); ?>
 	</div>
 	<?php
 }
@@ -954,13 +980,13 @@ function turf_render_overview_stat_boxes( $days, $current, $previous, $current_c
 
 	$avg_seconds = turf_get_avg_session_seconds( $days );
 	if ( null !== $avg_seconds ) {
-		turf_render_stat_box( __( 'Avg. time/visit', 'turf-stats' ), turf_format_duration( $avg_seconds ), false, '', 'duur', true );
+		turf_render_stat_box( __( 'Avg. time/visit', 'turf-stats' ), turf_format_duration( $avg_seconds ), false, '', 'duur', true, turf_visit_time_note( $days ) );
 	}
 
 	// Rendered even without data ('—') so the box exists in the DOM for the
 	// AJAX refresh to fill in once measurements arrive - see the matching
 	// note in turf_ajax_overview_stats().
-	turf_render_stat_box( __( 'Avg. load time', 'turf-stats' ), turf_format_load_time( turf_get_avg_load_time_ms( $days ) ), false, '', 'laadtijd', true );
+	turf_render_stat_box( __( 'Avg. load time', 'turf-stats' ), turf_format_load_time( turf_get_avg_load_time_ms( $days ) ), false, '', 'laadtijd', true, turf_load_time_note( $days ) );
 }
 
 /**
@@ -1058,22 +1084,10 @@ function turf_get_hourly_visitors_for_offset( $offset_days ) {
 	$table = turf_table();
 	list( $join, $where, $params ) = turf_site_join_and_where();
 
-	// The UTC->local offset is taken at the TARGET day's noon, not "now":
-	// around a DST transition the current offset would bucket yesterday's
-	// hours one off. Noon rather than midnight so the reference moment sits
-	// safely inside the day regardless of when (2-3am) the clocks shift.
-	$tz  = wp_timezone();
-	$ref = new DateTimeImmutable( 'now', $tz );
-
-	if ( $offset_days > 0 ) {
-		$ref = $ref->modify( sprintf( '-%d days noon', $offset_days ) );
-	}
-
-	$offset_seconds = (int) $tz->getOffset( $ref );
-	$local_expr     = "DATE_ADD(v.viewed_at, INTERVAL $offset_seconds SECOND)";
-
 	$start = turf_local_midnight_utc( $offset_days );
 	$end   = ( 0 === $offset_days ) ? current_time( 'mysql', true ) : turf_local_midnight_utc( $offset_days - 1 );
+
+	$local_expr = turf_local_time_sql( 'v.viewed_at', $start );
 
 	$params[] = $start;
 	$params[] = $end;
@@ -2271,6 +2285,7 @@ function turf_admin_inline_css() {
 		.bk-stats-box:hover { background: #f0f0f1; }
 		.bk-stats-box__label { display: block; color: #646970; font-size: 13px; }
 		.bk-stats-box__value { display: block; font-size: 24px; font-weight: 600; margin: 4px 0; color: #1d2327; font-variant-numeric: tabular-nums; }
+		.bk-stats-box__note { display: block; color: #646970; font-size: 12px; font-variant-numeric: tabular-nums; }
 		.bk-stats-box__change { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 		.bk-stats-box__change--up { color: var(--wp-admin-theme-color, #2271b1); }
 		.bk-stats-box__change--down { color: #d63638; }
@@ -2516,10 +2531,62 @@ function turf_get_alltime_engagement( $object_id, $type = 'post' ) {
 		$object_id
 	) );
 
-	return array(
-		'avg_duration' => ( $row && null !== $row->avg_duration ) ? (int) round( $row->avg_duration ) : null,
-		'avg_scroll'   => ( $row && null !== $row->avg_scroll ) ? (int) round( $row->avg_scroll ) : null,
+	$medians = turf_get_medians(
+		"SELECT 1 AS grp, duration_seconds AS val FROM {$table} WHERE {$column} = %d AND duration_seconds IS NOT NULL AND suspect = 0",
+		array( $object_id )
 	);
+
+	return array(
+		'avg_duration'    => ( $row && null !== $row->avg_duration ) ? (int) round( $row->avg_duration ) : null,
+		'median_duration' => $medians[1] ?? null,
+		'avg_scroll'      => ( $row && null !== $row->avg_scroll ) ? (int) round( $row->avg_scroll ) : null,
+	);
+}
+
+/**
+ * Adds ->median_duration (seconds, or null) to top-posts/top-terms rows, in
+ * one query for all of them.
+ *
+ * @param object[] $rows        Rows with the $column property.
+ * @param string   $column      'post_id' or 'term_id'.
+ * @param string   $where_date  Period condition on v.viewed_at.
+ * @param array    $date_params Values for its placeholders.
+ */
+function turf_add_median_durations( $rows, $column, $where_date, array $date_params ) {
+	if ( ! $rows ) {
+		return $rows;
+	}
+
+	$table  = turf_table();
+	$column = 'term_id' === $column ? 'term_id' : 'post_id';
+	$ids    = array_map( 'intval', wp_list_pluck( $rows, $column ) );
+	$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+	$medians = turf_get_medians(
+		"SELECT v.$column AS grp, v.duration_seconds AS val FROM $table v
+		WHERE v.$column IN ($in) AND v.duration_seconds IS NOT NULL AND v.suspect = 0 $where_date",
+		array_merge( $ids, $date_params )
+	);
+
+	foreach ( $rows as $row ) {
+		$row->median_duration = $medians[ $row->$column ] ?? null;
+	}
+
+	return $rows;
+}
+
+/**
+ * "1m 20s (median 25s)" - or just the average when there is no median.
+ */
+function turf_format_duration_with_median( $average, $median ) {
+	$text = turf_format_duration( $average );
+
+	if ( null === $average || null === $median ) {
+		return $text;
+	}
+
+	/* translators: 1: average duration, 2: median duration */
+	return sprintf( __( '%1$s (median %2$s)', 'turf-stats' ), $text, turf_format_duration( $median ) );
 }
 
 function turf_format_duration( $seconds ) {
@@ -2560,7 +2627,7 @@ function turf_format_scroll( $pct ) {
  * that as '—' rather than a misleading 0.
  */
 function turf_get_avg_load_time_ms( $days ) {
-	return turf_stats_cached( array( 'avg_load_time_ms', $days ), function () use ( $days ) {
+	$average = turf_stats_cached( array( 'avg_load_time_ms', $days ), function () use ( $days ) {
 		global $wpdb;
 
 		$table = turf_table();
@@ -2578,8 +2645,32 @@ function turf_get_avg_load_time_ms( $days ) {
 			$params
 		) );
 
-		return ( null === $avg ) ? null : (int) round( $avg );
+		return ( null === $avg ) ? '' : (int) round( $avg );
 	} );
+
+	// A transient turns null into '', so '' is what "no data" is stored as.
+	return '' === $average ? null : (int) $average;
+}
+
+/**
+ * Median counterpart to turf_get_avg_load_time_ms(), over the same views. Null
+ * without data, or on a database server without window functions.
+ */
+function turf_get_median_load_time_ms( $days ) {
+	$median = turf_stats_cached( array( 'median_load_time_ms', $days, turf_sessions_in_sql() ), function () use ( $days ) {
+		$table = turf_table();
+		list( $join, $where, $params )    = turf_site_join_and_where();
+		list( $where_date, $date_params ) = turf_period_where_sql( $days, 'v.viewed_at' );
+
+		$medians = turf_get_medians(
+			"SELECT 1 AS grp, v.load_time_ms AS val FROM $table v $join WHERE $where $where_date AND v.load_time_ms IS NOT NULL",
+			array_merge( $params, $date_params )
+		);
+
+		return $medians[1] ?? '';
+	} );
+
+	return '' === $median ? null : (int) $median;
 }
 
 /**
@@ -2618,8 +2709,9 @@ function turf_get_trend_date_list( $days ) {
 	}
 
 	$dates = array();
+	$today = new DateTimeImmutable( 'today', wp_timezone() );
 	for ( $i = $days - 1; $i >= 0; $i-- ) {
-		$dates[] = gmdate( 'Y-m-d', strtotime( "-$i days" ) );
+		$dates[] = $today->modify( "-$i days" )->format( 'Y-m-d' );
 	}
 
 	return $dates;
@@ -2648,14 +2740,15 @@ function turf_get_daily_load_time_series( $days ) {
 		list( $join, $where, $params ) = turf_site_join_and_where();
 		list( $where_date, $date_params ) = turf_period_where_sql( $days, 'v.viewed_at' );
 		$params = array_merge( $params, $date_params );
+		$local  = turf_local_time_sql( 'v.viewed_at', $date_params[0] );
 
 		$results = $wpdb->get_results( $wpdb->prepare(
-			"SELECT DATE(v.viewed_at) AS day, AVG(v.load_time_ms) AS avg_ms
+			"SELECT DATE($local) AS day, AVG(v.load_time_ms) AS avg_ms
 			FROM $table v
 			$join
 			WHERE $where $where_date
 			AND v.load_time_ms IS NOT NULL
-			GROUP BY DATE(v.viewed_at)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table is own-prefix; join/where are internal literals from turf_site_join_and_where(); no user input.
+			GROUP BY day", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table is own-prefix; join/where are internal literals from turf_site_join_and_where(); no user input.
 			$params
 		), OBJECT_K );
 
@@ -2704,6 +2797,7 @@ function turf_get_top_posts_for_period( $post_type, $days ) {
 					'views'        => turf_get_views( $post->ID ),
 					'visitors'     => turf_get_alltime_visitors( $post->ID ),
 					'avg_duration' => $engagement['avg_duration'],
+					'median_duration' => $engagement['median_duration'],
 					'avg_scroll'   => $engagement['avg_scroll'],
 				);
 			}
@@ -2715,7 +2809,7 @@ function turf_get_top_posts_for_period( $post_type, $days ) {
 
 		list( $where_sql, $date_params ) = turf_period_where_sql( $days, 'v.viewed_at' );
 
-		return $wpdb->get_results( $wpdb->prepare(
+		$rows = $wpdb->get_results( $wpdb->prepare(
 			"SELECT v.post_id AS post_id, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors,
 				AVG(v.duration_seconds) AS avg_duration, AVG(v.scroll_depth) AS avg_scroll
 			FROM $table v
@@ -2727,6 +2821,8 @@ function turf_get_top_posts_for_period( $post_type, $days ) {
 			LIMIT %d",
 			array_merge( array( $post_type ), $date_params, array( turf_list_max() ) )
 		) );
+
+		return turf_add_median_durations( $rows, 'post_id', $where_sql, $date_params );
 	} );
 }
 
@@ -2759,7 +2855,7 @@ function turf_render_admin_table( $post_type, $days ) {
 					<td><?php echo $edit ? '<a href="' . esc_url( $edit ) . '">' . esc_html( $title ) . '</a>' : esc_html( $title ?: '#' . $row->post_id ); ?></td>
 					<td><?php echo (int) $row->views; ?></td>
 					<td><?php echo (int) $row->visitors; ?></td>
-					<td><?php echo esc_html( turf_format_duration( $avg_duration ) ); ?></td>
+					<td><?php echo esc_html( turf_format_duration_with_median( $avg_duration, $row->median_duration ?? null ) ); ?></td>
 					<td><?php echo esc_html( turf_format_scroll( $avg_scroll ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
@@ -2805,6 +2901,7 @@ function turf_get_top_terms_for_period( $taxonomy, $days ) {
 					'views'        => turf_get_views( $term->term_id, 'term' ),
 					'visitors'     => turf_get_alltime_term_visitors( $term->term_id ),
 					'avg_duration' => $engagement['avg_duration'],
+					'median_duration' => $engagement['median_duration'],
 					'avg_scroll'   => $engagement['avg_scroll'],
 				);
 			}
@@ -2816,7 +2913,7 @@ function turf_get_top_terms_for_period( $taxonomy, $days ) {
 
 		list( $where_sql, $date_params ) = turf_period_where_sql( $days, 'v.viewed_at' );
 
-		return $wpdb->get_results( $wpdb->prepare(
+		$rows = $wpdb->get_results( $wpdb->prepare(
 			"SELECT v.term_id AS term_id, COUNT(*) AS views, COUNT(DISTINCT v.visitor_hash) AS visitors,
 				AVG(v.duration_seconds) AS avg_duration, AVG(v.scroll_depth) AS avg_scroll
 			FROM $table v
@@ -2828,6 +2925,8 @@ function turf_get_top_terms_for_period( $taxonomy, $days ) {
 			LIMIT %d",
 			array_merge( array( $taxonomy ), $date_params, array( turf_list_max() ) )
 		) );
+
+		return turf_add_median_durations( $rows, 'term_id', $where_sql, $date_params );
 	} );
 }
 
@@ -2861,7 +2960,7 @@ function turf_render_admin_terms_table( $taxonomy, $days ) {
 					<td><?php echo ( $link && ! is_wp_error( $link ) ) ? '<a href="' . esc_url( $link ) . '">' . esc_html( $name ) . '</a>' : esc_html( $name ); ?></td>
 					<td><?php echo (int) $row->views; ?></td>
 					<td><?php echo (int) $row->visitors; ?></td>
-					<td><?php echo esc_html( turf_format_duration( $avg_duration ) ); ?></td>
+					<td><?php echo esc_html( turf_format_duration_with_median( $avg_duration, $row->median_duration ?? null ) ); ?></td>
 					<td><?php echo esc_html( turf_format_scroll( $avg_scroll ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>
