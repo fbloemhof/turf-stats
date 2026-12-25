@@ -81,6 +81,7 @@ foreach ( array(
 	'turf_email_report_recipient',
 	'turf_email_report_all_admins',
 	'turf_email_report_frequency',
+	'turf_email_report_min_searchers',
 	'turf_email_report_offer_done',
 	'turf_email_report_review_hint_at',
 ) as $turf_option ) {

@@ -23,7 +23,13 @@ function turf_search_human_sql( $alias = 's' ) {
 	return turf_visitor_seen_human_sql( "$alias.visitor_hash", "$alias.searched_at" );
 }
 
-function turf_search_get_top_terms( $days, $limit = 15 ) {
+/**
+ * Most searched terms by people.
+ *
+ * @param int $min_visitors Leave out terms that fewer different visitors
+ *                          searched for - see turf_email_report_min_searchers().
+ */
+function turf_search_get_top_terms( $days, $limit = 15, $min_visitors = 1 ) {
 	global $wpdb;
 	$table = turf_search_table();
 	$human = turf_search_human_sql( 's' );
@@ -36,6 +42,7 @@ function turf_search_get_top_terms( $days, $limit = 15 ) {
 		$params     = array_merge( $date_params, $params );
 	}
 
+	$params[] = max( 1, (int) $min_visitors );
 	$params[] = $limit;
 
 	return $wpdb->get_results( $wpdb->prepare(
@@ -43,13 +50,14 @@ function turf_search_get_top_terms( $days, $limit = 15 ) {
 		FROM $table s
 		WHERE $human $where_date
 		GROUP BY s.search_term
+		HAVING COUNT(DISTINCT s.visitor_hash) >= %d
 		ORDER BY searches DESC
 		LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $human is built from literals only.
 		$params
 	) );
 }
 
-function turf_search_get_zero_result_terms( $days, $limit = 15 ) {
+function turf_search_get_zero_result_terms( $days, $limit = 15, $min_visitors = 1 ) {
 	global $wpdb;
 	$table = turf_search_table();
 	$human = turf_search_human_sql( 's' );
@@ -62,6 +70,7 @@ function turf_search_get_zero_result_terms( $days, $limit = 15 ) {
 		$params     = array_merge( $date_params, $params );
 	}
 
+	$params[] = max( 1, (int) $min_visitors );
 	$params[] = $limit;
 
 	return $wpdb->get_results( $wpdb->prepare(
@@ -69,6 +78,7 @@ function turf_search_get_zero_result_terms( $days, $limit = 15 ) {
 		FROM $table s
 		WHERE s.results_count = 0 AND $human $where_date
 		GROUP BY s.search_term
+		HAVING COUNT(DISTINCT s.visitor_hash) >= %d
 		ORDER BY searches DESC
 		LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $human is built from literals only.
 		$params

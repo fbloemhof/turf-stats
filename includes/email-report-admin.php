@@ -63,6 +63,8 @@ function turf_email_report_maybe_save() {
 	$recipient_raw = isset( $_POST['turf_email_report_recipient'] ) ? sanitize_text_field( wp_unslash( $_POST['turf_email_report_recipient'] ) ) : '';
 	$frequency     = ( isset( $_POST['turf_email_report_frequency'] ) && 'monthly' === $_POST['turf_email_report_frequency'] ) ? 'monthly' : 'weekly';
 
+	$min_searchers = isset( $_POST['turf_email_report_min_searchers'] ) ? min( 100, max( 1, absint( $_POST['turf_email_report_min_searchers'] ) ) ) : 1;
+
 	$valid_recipients = turf_email_report_valid_recipients( $recipient_raw );
 	// With "all administrators" on, the typed addresses are extras and may be
 	// empty; without it, an empty field falls back to the site admin email.
@@ -72,6 +74,7 @@ function turf_email_report_maybe_save() {
 	update_option( 'turf_email_report_recipient', $recipient );
 	update_option( 'turf_email_report_all_admins', $all_admins ? '1' : '' );
 	update_option( 'turf_email_report_frequency', $frequency );
+	update_option( 'turf_email_report_min_searchers', (string) $min_searchers );
 
 	// A disable, or a frequency change while enabled, needs the existing
 	// schedule cleared and (if still enabled) recreated right away - the
@@ -189,6 +192,19 @@ function turf_email_report_render_admin_page() {
 							<option value="weekly" <?php selected( 'weekly', $frequency ); ?>><?php esc_html_e( 'Weekly', 'turf-stats' ); ?></option>
 							<option value="monthly" <?php selected( 'monthly', $frequency ); ?>><?php esc_html_e( 'Monthly', 'turf-stats' ); ?></option>
 						</select>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="turf-email-report-min-searchers"><?php esc_html_e( 'Search terms', 'turf-stats' ); ?></label></th>
+					<td>
+						<?php
+						printf(
+							/* translators: %s: number input field */
+							esc_html__( 'Only name terms searched for by at least %s different visitors', 'turf-stats' ),
+							'<input type="number" min="1" max="100" step="1" id="turf-email-report-min-searchers" name="turf_email_report_min_searchers" value="' . esc_attr( turf_email_report_min_searchers() ) . '" class="small-text" />'
+						);
+						?>
+						<p class="description"><?php esc_html_e( 'Search terms can be people\'s names. With 3, a name only one or two visitors looked for stays out of the email. 1 names every term.', 'turf-stats' ); ?></p>
 					</td>
 				</tr>
 			</table>

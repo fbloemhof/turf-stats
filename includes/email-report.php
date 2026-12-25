@@ -319,6 +319,67 @@ function turf_email_report_show_review_hint( $is_test ) {
 	return $show;
 }
 
+/**
+ * How many different visitors must have searched for a term before the report
+ * names it. On a small community site search terms are often people's names;
+ * a mail travels further than the dashboard, so the admin can keep terms only
+ * one or two visitors typed out of it. 1 (the default) names every term.
+ */
+function turf_email_report_min_searchers() {
+	return max( 1, (int) get_option( 'turf_email_report_min_searchers', 1 ) );
+}
+
+/**
+ * Traffic sources (turf_referrer_case_sql() buckets) that lost most of their
+ * views against the previous period - an app that stopped reporting, push
+ * notifications that no longer go out. Small sources swing too much to mean
+ * anything, so the previous period needs a minimum number of views.
+ *
+ * @return array[] Biggest loss first, each array( 'source', 'current', 'previous' ).
+ */
+function turf_email_report_source_drops( $days ) {
+	global $wpdb;
+
+	$min_views = max( 1, (int) apply_filters( 'turf_source_drop_min_views', 50 ) );
+	$min_drop  = (float) apply_filters( 'turf_source_drop_min_percent', 50 );
+
+	$table = turf_table();
+	$case  = turf_referrer_case_sql();
+	list( $join, $where, $params ) = turf_site_join_and_where();
+
+	$views = array();
+
+	foreach ( array( 'current' => 0, 'previous' => turf_previous_period_offset( $days ) ) as $period => $offset ) {
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT $case AS source, COUNT(*) AS views FROM $table v $join
+			WHERE $where AND v.viewed_at >= %s AND v.viewed_at < %s
+			GROUP BY source", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $case/$join/$where are built from literals only.
+			array_merge( $params, turf_period_window( $days, $offset ) )
+		) );
+
+		$views[ $period ] = array_map( 'intval', wp_list_pluck( (array) $rows, 'views', 'source' ) );
+	}
+
+	$drops = array();
+
+	foreach ( $views['previous'] as $source => $previous ) {
+		$current = $views['current'][ $source ] ?? 0;
+
+		// Clicks within the site follow the total, they're not a source.
+		if ( 'intern' === $source || $previous < $min_views || ( 1 - $current / $previous ) * 100 < $min_drop ) {
+			continue;
+		}
+
+		$drops[] = array( 'source' => $source, 'current' => $current, 'previous' => $previous );
+	}
+
+	usort( $drops, function ( $a, $b ) {
+		return ( $b['previous'] - $b['current'] ) - ( $a['previous'] - $a['current'] );
+	} );
+
+	return $drops;
+}
+
 function turf_email_report_subject( $days ) {
 	$frequency_label = ( 30 === $days ) ? __( 'monthly', 'turf-stats' ) : __( 'weekly', 'turf-stats' );
 
@@ -354,11 +415,13 @@ function turf_render_email_report_html( $days, $review_hint = false ) {
 
 	$top_pages     = array_slice( turf_get_top_posts_for_period( 'post', $days ), 0, 5 );
 	$top_referrers = turf_get_top_referrer_hosts( $days, 5 );
-	$top_searches  = turf_search_get_top_terms( $days, 5 );
+	$min_searchers = turf_email_report_min_searchers();
+	$top_searches  = turf_search_get_top_terms( $days, 5, $min_searchers );
 
 	$problems_now  = turf_email_report_problem_counts( $days );
 	$problems_prev = turf_email_report_problem_counts( $days, turf_previous_period_offset( $days ) );
-	$has_problems  = array_sum( $problems_now ) + array_sum( $problems_prev ) > 0;
+	$source_drops  = turf_email_report_source_drops( $days );
+	$has_problems  = $source_drops || array_sum( $problems_now ) + array_sum( $problems_prev ) > 0;
 
 	$problem_rows = array(
 		'not_found'      => __( '404 errors seen by visitors', 'turf-stats' ),
@@ -377,7 +440,7 @@ function turf_render_email_report_html( $days, $review_hint = false ) {
 
 	$broken_links  = $problems_now['broken_links'] ? array_slice( turf_404s_get_broken_links( $days ), 0, 3 ) : array();
 	$missing_paths = $problems_now['not_found'] ? array_slice( turf_404s_get_top_paths( $days, true ), 0, 3 ) : array();
-	$zero_terms    = $problems_now['zero_searches'] ? turf_search_get_zero_result_terms( $days, 3 ) : array();
+	$zero_terms    = $problems_now['zero_searches'] ? turf_search_get_zero_result_terms( $days, 3, $min_searchers ) : array();
 
 	list( $period_start, $period_end ) = turf_period_window( $days );
 	$date_format = get_option( 'date_format' );
@@ -433,6 +496,27 @@ function turf_render_email_report_html( $days, $review_hint = false ) {
 					</tr>
 				<?php endforeach; ?>
 			</table>
+
+			<?php if ( $source_drops ) : ?>
+				<p style="margin:12px 0 4px;font-size:13px"><?php esc_html_e( 'Sources that dropped sharply:', 'turf-stats' ); ?></p>
+				<table role="presentation" style="width:100%;border-collapse:collapse">
+					<?php foreach ( $source_drops as $drop ) : ?>
+						<tr>
+							<td style="<?php echo esc_attr( $cell_note ); ?>">
+								<?php
+								printf(
+									/* translators: 1: traffic source, 2: views this period, 3: views in the previous period */
+									esc_html__( '%1$s: %2$s views, was %3$s', 'turf-stats' ),
+									esc_html( turf_referrer_bucket_label( $drop['source'] ) ),
+									esc_html( number_format_i18n( $drop['current'] ) ),
+									esc_html( number_format_i18n( $drop['previous'] ) )
+								);
+								?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</table>
+			<?php endif; ?>
 
 			<?php if ( $missing_paths ) : ?>
 				<p style="margin:12px 0 4px;font-size:13px"><?php esc_html_e( 'Most-hit missing URLs:', 'turf-stats' ); ?></p>
