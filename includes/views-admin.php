@@ -460,41 +460,40 @@ function turf_get_range_raw_views( $days, $offset_days = 0 ) {
 }
 
 /**
- * Raw browser pageviews and origin (PHP) renders for a single date range, in
- * one query - the two numbers behind the cache-offload metric. Same boundary
- * logic as turf_get_range_raw_views(). Returns null when there's no raw-hit
- * data at all for the range (so the caching box can hide rather than divide by
- * zero).
+ * Browser pageviews split by whether the HTML was rendered for the visitor
+ * ('fresh') or came from a cache ('cached'), for a single date range. 'raw' is
+ * every pageview, including those whose page age is unknown. Same boundary
+ * logic as turf_get_range_raw_views(). Null when no pageview in the range has
+ * a known age (e.g. the whole range predates 1.36), so the caching box can
+ * hide rather than show a made-up percentage.
  *
- * @return array{raw:int, origin:int}|null
+ * @return array{raw:int, fresh:int, cached:int}|null
  */
 function turf_get_range_cache_totals( $days, $offset_days = 0 ) {
-	return turf_stats_cached( array( 'range_cache_totals', $days, $offset_days ), function () use ( $days, $offset_days ) {
+	$totals = turf_stats_cached( array( 'range_cache_split', $days, $offset_days ), function () use ( $days, $offset_days ) {
 		global $wpdb;
 
-		$table = turf_raw_hits_table();
+		$table  = turf_raw_hits_table();
+		$select = "SELECT SUM(hits) AS raw, SUM(fresh_hits) AS fresh, SUM(cached_hits) AS cached FROM $table";
 
 		if ( 0 === $days ) {
 			// "All" - whole table, no date bounds (the offset math below collapses
 			// to an empty range at days = 0).
-			$row = $wpdb->get_row( "SELECT SUM(hits) AS raw, SUM(origin_hits) AS origin FROM $table" );
+			$row = $wpdb->get_row( $select ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- own-prefix table, no input.
 		} else {
 			list( $start, $end ) = turf_period_window( $days, $offset_days );
 
-			$row = $wpdb->get_row( $wpdb->prepare(
-				"SELECT SUM(hits) AS raw, SUM(origin_hits) AS origin
-				FROM $table WHERE hit_hour >= %s AND hit_hour < %s",
-				$start,
-				$end
-			) );
+			$row = $wpdb->get_row( $wpdb->prepare( "$select WHERE hit_hour >= %s AND hit_hour < %s", $start, $end ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own-prefix table.
 		}
 
-		if ( ! $row || null === $row->raw ) {
-			return null;
+		if ( ! $row || (int) $row->fresh + (int) $row->cached <= 0 ) {
+			return array(); // Not null: a transient would turn that into ''.
 		}
 
-		return array( 'raw' => (int) $row->raw, 'origin' => (int) $row->origin );
+		return array( 'raw' => (int) $row->raw, 'fresh' => (int) $row->fresh, 'cached' => (int) $row->cached );
 	} );
+
+	return $totals ? $totals : null;
 }
 
 /**
@@ -1310,32 +1309,31 @@ function turf_render_hourly_visitors_chart( $days = TURF_PERIOD_TODAY ) {
  * "Caching" box: how much of the site's traffic is served from cache instead
  * of running PHP. A page served from cache (SiteGround dynamic cache,
  * Cloudflare full-page cache, …) never reaches WordPress, but the cached HTML
- * still carries Turf's tracking JS - so it fires a raw hit without a matching
- * origin render. Offload % = (raw pageviews - origin renders) / raw pageviews.
+ * still carries Turf's tracking JS and the time it was rendered. A pageview of
+ * HTML that was already old when the visitor opened it came from a cache.
+ * Numerator and denominator are the same visitors: those who run the JS.
  *
  * The number is a combined figure across whatever caches sit in front of the
  * site: from the origin's side a cache hit is invisible, so it can't be
  * attributed to one layer. The detected-layers badges give context, not a
- * per-layer split. It's also an estimate: a visitor with JavaScript disabled
- * or an ad-blocker that blocks the tracker is origin-rendered but sends no raw
- * hit, nudging the percentage down.
+ * per-layer split. It's also an estimate: a cached copy only seconds old counts
+ * as rendered, and a page the browser restores itself (an old tab) as cached.
  */
 function turf_render_caching( $days ) {
 	$totals = turf_get_range_cache_totals( $days, 0 );
 
-	if ( null === $totals || $totals['raw'] <= 0 ) {
+	if ( null === $totals ) {
 		return; // No output, so turf_maybe_add_meta_box() drops the box.
 	}
 
-	$raw     = $totals['raw'];
-	$origin  = $totals['origin'];
-	$offload = max( 0, min( 100, (int) round( ( ( $raw - $origin ) / $raw ) * 100 ) ) );
+	$known   = $totals['fresh'] + $totals['cached'];
+	$offload = (int) round( $totals['cached'] / $known * 100 );
 	$env     = turf_cache_environment();
 	?>
 	<div class="bk-stats-overview__totals">
 		<?php turf_render_stat_box( __( 'Served from cache', 'turf-stats' ), $offload, false, '%', 'cache' ); ?>
-		<?php turf_render_stat_box( __( 'Origin renders', 'turf-stats' ), $origin, false ); ?>
-		<?php turf_render_stat_box( __( 'Raw pageviews', 'turf-stats' ), $raw, false ); ?>
+		<?php turf_render_stat_box( __( 'From cache', 'turf-stats' ), $totals['cached'], false ); ?>
+		<?php turf_render_stat_box( __( 'Rendered by WordPress', 'turf-stats' ), $totals['fresh'], false ); ?>
 	</div>
 
 	<p class="description bk-stats-cache-env">
@@ -1350,13 +1348,23 @@ function turf_render_caching( $days ) {
 	</p>
 
 	<p class="description">
-		<?php esc_html_e( 'Combined across all caches in front of the site - a cache hit never reaches WordPress, so it can\'t be split per layer. Approximate: visitors who block the tracker are counted as origin renders.', 'turf-stats' ); ?>
+		<?php esc_html_e( 'Measured in the visitor\'s browser from the age of the page, so bots don\'t count. Combined across all caches in front of the site. Approximate: a cached copy only seconds old counts as rendered.', 'turf-stats' ); ?>
+		<?php if ( $known < $totals['raw'] ) : ?>
+			<?php
+			printf(
+				/* translators: 1: pageviews with a known page age, 2: all raw pageviews in the period */
+				esc_html__( 'Based on %1$s of %2$s raw views: the rest date from before Turf Stats 1.36 or came from a page cached before that update.', 'turf-stats' ),
+				esc_html( number_format_i18n( $known ) ),
+				esc_html( number_format_i18n( $totals['raw'] ) )
+			);
+			?>
+		<?php endif; ?>
 	</p>
 
-	<?php // The >= 50 raw-hits floor keeps the hint from firing on a handful
+	<?php // The >= 50 pageviews floor keeps the hint from firing on a handful
 	// of day-one pageviews, where 0% offload is statistical noise rather
 	// than evidence of a misconfigured cache layer. ?>
-	<?php if ( $offload <= 1 && $env && $raw >= 50 ) : ?>
+	<?php if ( $offload <= 1 && $env && $known >= 50 ) : ?>
 		<p class="description bk-stats-cache-hint">
 			<?php esc_html_e( "A caching layer is detected in front of the site, but almost nothing is actually being served from cache for this period - that combination usually means the layer is caching static files (images/CSS/JS) but not the HTML pages themselves, which is the default for most CDNs/edge caches (e.g. Cloudflare's standard cache level only caches by file extension unless a \"Cache Everything\" rule or something like Automatic Platform Optimization is turned on).", 'turf-stats' ); ?>
 			<?php esc_html_e( 'To verify directly: open a page on the site and check the response headers in your browser\'s network tab - Cloudflare adds a "cf-cache-status" header that reads "HIT" once a page is actually served from its edge cache, "DYNAMIC"/"MISS" otherwise.', 'turf-stats' ); ?>

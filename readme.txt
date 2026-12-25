@@ -138,6 +138,11 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
 * Charts per day, peak hours and the start of a period follow the site's
   timezone, including daylight saving time. Views just after midnight used to
   land on the day before (for a site in Amsterdam: until 1 or 2 am).
+* Caching: "Served from cache" is measured from the age of the page in the
+  visitor's browser. Before, every render by WordPress counted, also for bots
+  with a browser user-agent, so the percentage could show 0% while pages did
+  come from cache. Old numbers can't be repaired: the box starts at this
+  update. Clear your page cache after updating to measure cached pages too.
 * Median next to the average for time per visit, load time and reading time:
   averages are pulled up by tabs left open. Needs MySQL 8.0+ / MariaDB 10.2+.
 * KPI snapshot: a fixed set of key figures for the selected period with their
@@ -533,7 +538,8 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
 = 1.36.0 =
 Charts per day now follow the site's timezone instead of UTC, so numbers per day
 can shift slightly compared to 1.35, also for past days. Funnels no longer miss
-visitors on busy sites.
+visitors on busy sites. "Served from cache" starts measuring again from this
+update; clear your page cache once so cached pages are included.
 
 = 1.35.0 =
 Raw data is now kept 13 months instead of 18. Sites with older data keep 18

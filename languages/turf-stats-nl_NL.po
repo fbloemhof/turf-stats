@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-25T10:32:44+00:00\n"
+"PO-Revision-Date: 2026-12-25T10:42:39+00:00\n"
 "POT-Creation-Date: 2026-08-13T10:19:54+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: Turf\n"
@@ -291,7 +291,7 @@ msgstr "%1$s %2$d:00 — %3$s weergaven"
 #: includes/bots-admin.php:384
 #: includes/comments.php:86
 #: includes/csv-export.php:176
-#: includes/views-admin.php:2836
+#: includes/views-admin.php:2845
 msgid "Title"
 msgstr "Titel"
 
@@ -321,25 +321,25 @@ msgstr "Berichten"
 #: includes/kpi-export.php:100
 #: includesost-list-admin.php:33
 #: includes/settings-admin.php:152
-#: includes/views-admin.php:835
-#: includes/views-admin.php:845
-#: includes/views-admin.php:895
-#: includes/views-admin.php:964
-#: includes/views-admin.php:1036
-#: includes/views-admin.php:2837
-#: includes/views-admin.php:2941
+#: includes/views-admin.php:832
+#: includes/views-admin.php:842
+#: includes/views-admin.php:892
+#: includes/views-admin.php:961
+#: includes/views-admin.php:1033
+#: includes/views-admin.php:2846
+#: includes/views-admin.php:2950
 msgid "Views"
 msgstr "Weergaven"
 
 #: includes/authors-admin.php:98
-#: includes/views-admin.php:2839
-#: includes/views-admin.php:2943
+#: includes/views-admin.php:2848
+#: includes/views-admin.php:2952
 msgid "Avg. reading time"
 msgstr "Gem. leestijd"
 
 #: includes/authors-admin.php:99
-#: includes/views-admin.php:2840
-#: includes/views-admin.php:2944
+#: includes/views-admin.php:2849
+#: includes/views-admin.php:2953
 msgid "Avg. scroll depth"
 msgstr "Gem. scrolldiepte"
 
@@ -431,12 +431,12 @@ msgid "AI: other"
 msgstr "AI: overig"
 
 #: includes/bots-admin.php:217
-#: includes/views-admin.php:1845
+#: includes/views-admin.php:1851
 msgid "Search engines"
 msgstr "Zoekmachines"
 
 #: includes/bots-admin.php:218
-#: includes/views-admin.php:1846
+#: includes/views-admin.php:1852
 msgid "Social media"
 msgstr "Sociale media"
 
@@ -476,7 +476,7 @@ msgstr "Nog geen bot-bezoeken voor deze periode."
 
 #: includes/bots-admin.php:385
 #: includes/comments.php:87
-#: includes/views-admin.php:1404
+#: includes/views-admin.php:1410
 msgid "Type"
 msgstr "Type"
 
@@ -549,10 +549,10 @@ msgstr "Hoe vaak specifieke UI-elementen (bv. weergave-knoppen, filters, social-
 
 #: includes/comments.php:88
 #: includes/csv-export.php:149
-#: includes/views-admin.php:837
-#: includes/views-admin.php:855
-#: includes/views-admin.php:897
-#: includes/views-admin.php:974
+#: includes/views-admin.php:834
+#: includes/views-admin.php:852
+#: includes/views-admin.php:894
+#: includes/views-admin.php:971
 msgid "Comments"
 msgstr "Reacties"
 
@@ -635,19 +635,19 @@ msgstr "Verboden"
 #: includes/funnels.php:273
 #: includes/kpi-export.php:102
 #: includes/settings-admin.php:155
-#: includes/views-admin.php:836
-#: includes/views-admin.php:853
-#: includes/views-admin.php:896
-#: includes/views-admin.php:972
-#: includes/views-admin.php:1037
-#: includes/views-admin.php:2838
-#: includes/views-admin.php:2942
+#: includes/views-admin.php:833
+#: includes/views-admin.php:850
+#: includes/views-admin.php:893
+#: includes/views-admin.php:969
+#: includes/views-admin.php:1034
+#: includes/views-admin.php:2847
+#: includes/views-admin.php:2951
 msgid "Visitors"
 msgstr "Bezoekers"
 
 #: includes/csv-export.php:129
-#: includes/views-admin.php:850
-#: includes/views-admin.php:969
+#: includes/views-admin.php:847
+#: includes/views-admin.php:966
 msgid "Raw views"
 msgstr "Rauwe weergaven"
 
@@ -936,7 +936,7 @@ msgstr "Details in je dashboard onder %1$s > %2$s en %1$s > %3$s."
 #: includes/retention.php:95
 #: includes/views-admin.php:19
 #: includes/views-admin.php:20
-#: includes/views-admin.php:2490
+#: includes/views-admin.php:2496
 msgid "Statistics"
 msgstr "Statistieken"
 
@@ -1667,299 +1667,305 @@ msgstr "Meest besproken"
 msgid "Currently viewed"
 msgstr "Nu bekeken"
 
-#: includes/views-admin.php:678
+#: includes/views-admin.php:675
 msgid "new"
 msgstr "nieuw"
 
 #. translators: %s: median value, e.g. "25s"
-#: includes/views-admin.php:730
+#: includes/views-admin.php:727
 #, php-format
 msgid "median %s"
 msgstr "mediaan %s"
 
-#: includes/views-admin.php:854
-#: includes/views-admin.php:973
+#: includes/views-admin.php:851
+#: includes/views-admin.php:970
 msgid "Views/visitor"
 msgstr "Weergaven/bezoeker"
 
-#: includes/views-admin.php:860
-#: includes/views-admin.php:978
+#: includes/views-admin.php:857
+#: includes/views-admin.php:975
 msgid "Bounce rate"
 msgstr "Bouncepercentage"
 
-#: includes/views-admin.php:866
-#: includes/views-admin.php:983
+#: includes/views-admin.php:863
+#: includes/views-admin.php:980
 msgid "Avg. time/visit"
 msgstr "Gem. tijd/bezoek"
 
-#: includes/views-admin.php:874
-#: includes/views-admin.php:989
+#: includes/views-admin.php:871
+#: includes/views-admin.php:986
 msgid "Avg. load time"
 msgstr "Gem. laadtijd"
 
 #. translators: 1: date, 2: number of views, 3: number of visitors
-#: includes/views-admin.php:1048
+#: includes/views-admin.php:1045
 #, php-format
 msgid "%1$s — %2$s views, %3$s visitors"
 msgstr "%1$s — %2$s weergaven, %3$s bezoekers"
 
-#: includes/views-admin.php:1225
+#: includes/views-admin.php:1222
 msgid "Visitors per hour"
 msgstr "Bezoekers per uur"
 
 #. translators: 1: hour of day (0-23), 2: date, 3: number of visitors
-#: includes/views-admin.php:1236
+#: includes/views-admin.php:1233
 #, php-format
 msgid "%1$02d:00 %2$s — %3$s visitors"
 msgstr "%1$02d:00 %2$s — %3$s bezoekers"
 
 #. translators: 1: hour of day (0-23), 2: number of visitors
-#: includes/views-admin.php:1259
+#: includes/views-admin.php:1256
 #, php-format
 msgid "%1$02d:00 — %2$s visitors"
 msgstr "%1$02d:00 — %2$s bezoekers"
 
 #. translators: 1: hour of day (0-23), 2: number of visitors
-#: includes/views-admin.php:1276
+#: includes/views-admin.php:1273
 #, php-format
 msgid "%1$02d:00 — %2$s visitors so far (hour in progress)"
 msgstr "%1$02d:00 — %2$s bezoekers tot nu toe (lopend uur)"
 
-#: includes/views-admin.php:1336
+#: includes/views-admin.php:1332
 msgid "Served from cache"
 msgstr "Uit cache geserveerd"
 
-#: includes/views-admin.php:1337
-msgid "Origin renders"
-msgstr "Origin renders"
+#: includes/views-admin.php:1333
+msgid "From cache"
+msgstr "Uit cache"
+
+#: includes/views-admin.php:1334
+msgid "Rendered by WordPress"
+msgstr "Opgebouwd door WordPress"
 
 #: includes/views-admin.php:1338
-msgid "Raw pageviews"
-msgstr "Rauwe paginaweergaven"
-
-#: includes/views-admin.php:1342
 msgid "Detected in front of the site:"
 msgstr "Gedetecteerd vóór de site:"
 
-#: includes/views-admin.php:1348
+#: includes/views-admin.php:1344
 msgid "no caching layer detected"
 msgstr "geen cachelaag gedetecteerd"
 
-#: includes/views-admin.php:1353
-msgid "Combined across all caches in front of the site - a cache hit never reaches WordPress, so it can't be split per layer. Approximate: visitors who block the tracker are counted as origin renders."
-msgstr "Gecombineerd over alle caches vóór de site - een cache hit bereikt WordPress nooit, dus is niet per laag te splitsen. Benadering: bezoekers die de tracker blokkeren tellen als origin-renders."
+#: includes/views-admin.php:1349
+msgid "Measured in the visitor's browser from the age of the page, so bots don't count. Combined across all caches in front of the site. Approximate: a cached copy only seconds old counts as rendered."
+msgstr "Gemeten in de browser van de bezoeker aan de leeftijd van de pagina, dus bots tellen niet mee. Alle caches vóór de site samen. Bij benadering: een cachekopie van een paar seconden oud telt als opgebouwd."
 
-#: includes/views-admin.php:1361
+#. translators: 1: pageviews with a known page age, 2: all raw pageviews in the period
+#: includes/views-admin.php:1354
+#, php-format
+msgid "Based on %1$s of %2$s raw views: the rest date from before Turf Stats 1.36 or came from a page cached before that update."
+msgstr "Gebaseerd op %1$s van %2$s rauwe weergaven: de rest is van vóór Turf Stats 1.36 of kwam van een pagina die vóór die update in de cache stond."
+
+#: includes/views-admin.php:1367
 msgid "A caching layer is detected in front of the site, but almost nothing is actually being served from cache for this period - that combination usually means the layer is caching static files (images/CSS/JS) but not the HTML pages themselves, which is the default for most CDNs/edge caches (e.g. Cloudflare's standard cache level only caches by file extension unless a \"Cache Everything\" rule or something like Automatic Platform Optimization is turned on)."
 msgstr "Er is een cachelaag gedetecteerd vóór de site, maar er wordt voor deze periode vrijwel niets uit cache geserveerd - die combinatie betekent meestal dat de laag wel statische bestanden (afbeeldingen/CSS/JS) cachet, maar niet de HTML-pagina's zelf. Dat is het standaardgedrag bij de meeste CDN's/edge caches (Cloudflare's standaard cache-niveau cachet bijvoorbeeld alleen op bestandsextensie, tenzij een \"Cache Everything\"-regel of iets als Automatic Platform Optimization is ingeschakeld)."
 
-#: includes/views-admin.php:1362
+#: includes/views-admin.php:1368
 msgid "To verify directly: open a page on the site and check the response headers in your browser's network tab - Cloudflare adds a \"cf-cache-status\" header that reads \"HIT\" once a page is actually served from its edge cache, \"DYNAMIC\"/\"MISS\" otherwise."
 msgstr "Direct verifiëren: open een pagina op de site en bekijk de response-headers in het netwerktabblad van je browser - Cloudflare voegt een \"cf-cache-status\"-header toe die \"HIT\" toont zodra een pagina daadwerkelijk uit de edge-cache wordt geserveerd, en anders \"DYNAMIC\"/\"MISS\"."
 
-#: includes/views-admin.php:1405
+#: includes/views-admin.php:1411
 msgid "Added"
 msgstr "Toegevoegd"
 
-#: includes/views-admin.php:1406
+#: includes/views-admin.php:1412
 msgid "Edited"
 msgstr "Gewijzigd"
 
-#: includes/views-admin.php:1547
+#: includes/views-admin.php:1553
 msgid "App / REST API (no screen size)"
 msgstr "App / REST API (geen scherm-grootte)"
 
-#: includes/views-admin.php:1554
+#: includes/views-admin.php:1560
 msgid "Unknown (no screen size recorded)"
 msgstr "Onbekend (geen scherm-grootte)"
 
-#: includes/views-admin.php:1576
+#: includes/views-admin.php:1582
 msgid "Phone"
 msgstr "Telefoon"
 
-#: includes/views-admin.php:1577
-#: includes/views-admin.php:1610
+#: includes/views-admin.php:1583
+#: includes/views-admin.php:1616
 msgid "Tablet"
 msgstr "Tablet"
 
-#: includes/views-admin.php:1578
-#: includes/views-admin.php:1608
+#: includes/views-admin.php:1584
+#: includes/views-admin.php:1614
 msgid "Desktop"
 msgstr "Desktop"
 
-#: includes/views-admin.php:1586
+#: includes/views-admin.php:1592
 msgid "Unknown (no Cloudflare country detection or own GeoIP integration)"
 msgstr "Onbekend (geen Cloudflare landdetectie of eigen GeoIP integratie)"
 
-#: includes/views-admin.php:1590
+#: includes/views-admin.php:1596
 msgid "Unknown (REST API/companion app, or from before this feature)"
 msgstr "Onbekend (REST API/companion-app, of van vóór deze functie)"
 
-#: includes/views-admin.php:1594
+#: includes/views-admin.php:1600
 msgid "Unknown (from before this feature)"
 msgstr "Onbekend (van vóór deze functie)"
 
-#: includes/views-admin.php:1599
+#: includes/views-admin.php:1605
 msgid "Standalone (installed PWA)"
 msgstr "Standalone (geïnstalleerde PWA)"
 
-#: includes/views-admin.php:1600
+#: includes/views-admin.php:1606
 msgid "Browser tab"
 msgstr "Browsertab"
 
-#: includes/views-admin.php:1609
+#: includes/views-admin.php:1615
 msgid "Mobile"
 msgstr "Mobiel"
 
-#: includes/views-admin.php:1634
+#: includes/views-admin.php:1640
 msgid "Netherlands"
 msgstr "Nederland"
 
-#: includes/views-admin.php:1635
+#: includes/views-admin.php:1641
 msgid "Belgium"
 msgstr "België"
 
-#: includes/views-admin.php:1636
+#: includes/views-admin.php:1642
 msgid "Germany"
 msgstr "Duitsland"
 
-#: includes/views-admin.php:1637
+#: includes/views-admin.php:1643
 msgid "United Kingdom"
 msgstr "Verenigd Koninkrijk"
 
-#: includes/views-admin.php:1638
+#: includes/views-admin.php:1644
 msgid "United States"
 msgstr "Verenigde Staten"
 
-#: includes/views-admin.php:1639
+#: includes/views-admin.php:1645
 msgid "France"
 msgstr "Frankrijk"
 
-#: includes/views-admin.php:1640
+#: includes/views-admin.php:1646
 msgid "Spain"
 msgstr "Spanje"
 
-#: includes/views-admin.php:1641
+#: includes/views-admin.php:1647
 msgid "Italy"
 msgstr "Italië"
 
-#: includes/views-admin.php:1642
+#: includes/views-admin.php:1648
 msgid "Poland"
 msgstr "Polen"
 
-#: includes/views-admin.php:1643
+#: includes/views-admin.php:1649
 msgid "Canada"
 msgstr "Canada"
 
-#: includes/views-admin.php:1651
+#: includes/views-admin.php:1657
 msgid "Dutch"
 msgstr "Nederlands"
 
-#: includes/views-admin.php:1652
+#: includes/views-admin.php:1658
 msgid "Frisian"
 msgstr "Frysk"
 
-#: includes/views-admin.php:1653
+#: includes/views-admin.php:1659
 msgid "English"
 msgstr "Engels"
 
-#: includes/views-admin.php:1654
+#: includes/views-admin.php:1660
 msgid "German"
 msgstr "Duits"
 
-#: includes/views-admin.php:1655
+#: includes/views-admin.php:1661
 msgid "French"
 msgstr "Frans"
 
-#: includes/views-admin.php:1835
+#: includes/views-admin.php:1841
 msgid "Push notifications"
 msgstr "Push-berichtgevingen"
 
-#: includes/views-admin.php:1836
+#: includes/views-admin.php:1842
 msgid "Direct"
 msgstr "Direct"
 
-#: includes/views-admin.php:1837
+#: includes/views-admin.php:1843
 msgid "AI assistants"
 msgstr "AI-assistenten"
 
-#: includes/views-admin.php:1838
+#: includes/views-admin.php:1844
 msgid "E-mail"
 msgstr "E-mail"
 
-#: includes/views-admin.php:1842
+#: includes/views-admin.php:1848
 msgid "Connector app"
 msgstr "Connector app"
 
-#: includes/views-admin.php:1843
+#: includes/views-admin.php:1849
 msgid "App / REST API (other)"
 msgstr "App / REST API (overig)"
 
-#: includes/views-admin.php:1844
+#: includes/views-admin.php:1850
 msgid "Internal (own site)"
 msgstr "Intern (eigen site)"
 
-#: includes/views-admin.php:1847
-#: includes/views-admin.php:2148
+#: includes/views-admin.php:1853
+#: includes/views-admin.php:2154
 msgid "Other"
 msgstr "Overig"
 
 #. translators: 1: number of views, 2: percentage share of total views, 3: number of unique visitors, 4: percentage share of total visitors
-#: includes/views-admin.php:1997
+#: includes/views-admin.php:2003
 #, php-format
 msgid "%1$s views (%2$d%%) · %3$s visitors (%4$d%%)"
 msgstr "%1$s weergaven (%2$d%%) · %3$s bezoekers (%4$d%%)"
 
-#: includes/views-admin.php:2062
+#: includes/views-admin.php:2068
 msgid "\"Standalone\" means the page was opened from an installed PWA (Add to Home Screen / Install app) - detected live in the browser, not a true install count. Someone who installs the app but never opens it standalone isn't counted here, and this is unrelated to the \"App / REST API\" source used by companion-app integrations elsewhere on this page."
 msgstr "\"Standalone\" betekent dat de pagina is geopend vanuit een geïnstalleerde PWA (Toevoegen aan startscherm / App installeren) - live gedetecteerd in de browser, geen echte installatieteller. Iemand die de app installeert maar nooit standalone opent, wordt hier niet meegeteld, en dit staat los van de bron \"App / REST API\" die elders op deze pagina wordt gebruikt voor companion-app-integraties."
 
-#: includes/views-admin.php:2084
+#: includes/views-admin.php:2090
 msgid "These sources run through a backend server on the connector's side, not through individual visitors' devices - so \"Visitors\" isn't reliable for them. \"Views\" still is."
 msgstr "Deze bronnen worden uitgevoerd via een back-end-server aan de kant van de connector, niet via de apparaten van losse bezoekers - \"Bezoekers\" is daardoor niet betrouwbaar voor die bronnen. \"Weergaven\" wel."
 
-#: includes/views-admin.php:2144
+#: includes/views-admin.php:2150
 msgid "Author archive"
 msgstr "Auteursarchief"
 
-#: includes/views-admin.php:2145
+#: includes/views-admin.php:2151
 msgid "Date archive"
 msgstr "Datum-archief"
 
-#: includes/views-admin.php:2146
+#: includes/views-admin.php:2152
 msgid "Search results"
 msgstr "Zoekresultaten"
 
-#: includes/views-admin.php:2147
+#: includes/views-admin.php:2153
 msgid "Blog index"
 msgstr "Blogoverzicht"
 
 #. translators: %s: post type name, e.g. "Events"
-#: includes/views-admin.php:2160
+#: includes/views-admin.php:2166
 #, php-format
 msgid "Archive: %s"
 msgstr "Archief: %s"
 
-#: includes/views-admin.php:2260
+#: includes/views-admin.php:2266
 msgid "New visitors"
 msgstr "Nieuwe bezoekers"
 
-#: includes/views-admin.php:2260
+#: includes/views-admin.php:2266
 msgid "Returning visitors"
 msgstr "Terugkerende bezoekers"
 
 #. translators: 1: average duration, 2: median duration
-#: includes/views-admin.php:2589
+#: includes/views-admin.php:2595
 #, php-format
 msgid "%1$s (median %2$s)"
 msgstr "%1$s (mediaan %2$s)"
 
-#: includes/views-admin.php:2940
+#: includes/views-admin.php:2949
 msgid "Name"
 msgstr "Naam"
 
 #. translators: %s is the (already locale-formatted) view count.
-#: includes/views.php:931
+#: includes/views.php:946
 #, php-format
 msgid "%s times viewed"
 msgstr "%s keer bekeken"

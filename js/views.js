@@ -83,6 +83,13 @@
 		body.set( 'screen_height', screenHeight );
 		body.set( 'display_mode', displayMode );
 
+		// When the server rendered this HTML and how long ago the visitor
+		// opened it: together they tell a cached page from a fresh one.
+		if ( turfViews.rendered ) {
+			body.set( 'rendered', turfViews.rendered );
+			body.set( 'waited', window.performance && performance.now ? Math.round( performance.now() ) : 0 );
+		}
+
 		function updateLabel( text ) {
 			var el = document.getElementById( 'post-views' );
 

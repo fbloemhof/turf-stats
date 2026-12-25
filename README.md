@@ -51,10 +51,11 @@ WordPress 6.0+, PHP 7.4+. No other plugins required.
 - **Visitors** (unique, deduped), **views per visitor**, and **average visit
   duration** (first-to-last pageview plus reading time on the last page).
 - **Cache offload** — how much traffic is served from cache instead of running
-  PHP. A cached page never reaches WordPress, but its tracking JS still fires,
-  so `raw pageviews − origin renders = served from cache`. Shown as a combined
-  percentage (it can't be split per layer from the origin) plus badges for the
-  caching layers Turf can detect (Cloudflare, SiteGround Optimizer).
+  PHP. The HTML carries the time WordPress rendered it, so a pageview of HTML
+  that was already old when the visitor opened it came from a cache. Only
+  visitors who run the tracking JS count, bots don't. Measured from 1.36.0 on.
+  Shown as a combined percentage (it can't be split per layer) plus badges for
+  the caching layers Turf can detect (Cloudflare, SiteGround Optimizer).
 - **Device, browser, OS** — parsed from the user-agent already on every request.
 - **Language** (from `Accept-Language`) and **country** (from Cloudflare's
   `CF-IPCountry` header when present — no GeoIP database, no extra lookups; see
@@ -369,6 +370,7 @@ is *method* (deduplication) versus real *loss* (ad-blockers, etc.).
 | `turf_content_groups` | groups from the Analysis page | Add or change content groups in code (parsed shape, see `includes/content-groups.php`) |
 | `turf_content_group` | default grouping | Final group label for a page key (`post:12`, `term:3`, `other:<type>:<path>`) |
 | `turf_list_max` | 50 | Max rows any in-box list fetches (the "Show more" toggle expands up to this) |
+| `turf_cache_fresh_seconds` | `20` | Age of the HTML, in seconds, up to which a pageview counts as rendered instead of served from cache |
 | `turf_cache_environment` | Cloudflare / SiteGround auto-detection | Add/override the caching layers shown as detected on the cache-offload box |
 | `turf_referrer_app_labels` | see `includes/views-admin.php` | Android/iOS app package names mapped to friendly labels in the referrer list |
 | `turf_social_share_networks` | Facebook/X/WhatsApp/LinkedIn/email | Customize or add networks for `turf_social_share_links()` |

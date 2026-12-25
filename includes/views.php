@@ -147,7 +147,7 @@ add_action( 'init', 'turf_install' );
  * server-side tracking are excluded, since Clicky/Jetpack's own JS can't see
  * those either, so including them would break the comparison.
  */
-define( 'TURF_RAW_HITS_DB_VERSION', '1.1' );
+define( 'TURF_RAW_HITS_DB_VERSION', '1.2' );
 
 function turf_raw_hits_table() {
 	global $wpdb;
@@ -169,15 +169,19 @@ function turf_raw_hits_install() {
 	// same turf_period_start_sql_date() boundary every other query uses works
 	// here unchanged, and a per-hour breakdown stays possible later.
 	//
-	// origin_hits (added in 1.1) counts PHP front-end renders of a trackable
-	// page - a cache miss. hits counts every browser pageview (from the JS,
-	// which fires whether the HTML came from cache or origin). So
-	// hits - origin_hits = pages served from cache without running PHP. dbDelta
-	// adds the column in place on an existing install.
+	// hits counts every browser pageview (from the JS, which fires whether the
+	// HTML came from cache or not). fresh_hits and cached_hits (added in 1.2)
+	// split those by the age of the HTML, see turf_request_page_age(); hits
+	// whose age is unknown are in neither. origin_hits (1.1) counted PHP renders
+	// and is no longer written: it included bots with a browser user-agent that
+	// never run the JS, so it often exceeded hits. dbDelta adds the columns in
+	// place on an existing install.
 	dbDelta( "CREATE TABLE $table (
 		hit_hour DATETIME NOT NULL,
 		hits INT UNSIGNED NOT NULL DEFAULT 0,
 		origin_hits INT UNSIGNED NOT NULL DEFAULT 0,
+		fresh_hits INT UNSIGNED NOT NULL DEFAULT 0,
+		cached_hits INT UNSIGNED NOT NULL DEFAULT 0,
 		PRIMARY KEY  (hit_hour)
 	) $charset_collate;" );
 
@@ -190,42 +194,63 @@ add_action( 'init', 'turf_raw_hits_install' );
  * the browser pageview path (see turf_track_view()/turf_track_other_view(),
  * guarded by $extra['is_pageview']), after bot/editor filtering but before the
  * dedup check - so every genuine pageview counts, deduped repeats included.
+ *
+ * @param int|null $page_age Age of the page's HTML in seconds
+ *                           (turf_request_page_age()), null when unknown.
  */
-function turf_record_raw_hit() {
-	turf_bump_raw_hits_column( 'hits' );
-}
-
-/**
- * Increments the origin-render counter for the current UTC hour - one per real
- * PHP front-end render of a trackable page (see turf_enqueue()). Compared
- * against `hits` (browser pageviews, cached or not) this yields the cache
- * offload rate: the JS fires on cached pages too, but PHP - and therefore this
- * counter - only runs on a cache miss.
- */
-function turf_record_origin_render() {
-	turf_bump_raw_hits_column( 'origin_hits' );
-}
-
-/**
- * Shared upsert for the per-hour aggregate. $column is a hard-coded internal
- * literal ('hits' or 'origin_hits'), never user input - it can't go through
- * $wpdb->prepare() as a value, so it's whitelisted here instead.
- */
-function turf_bump_raw_hits_column( $column ) {
-	if ( 'hits' !== $column && 'origin_hits' !== $column ) {
-		return;
-	}
-
+function turf_record_raw_hit( $page_age = null ) {
 	global $wpdb;
 
-	$table = turf_raw_hits_table();
-	$hour  = gmdate( 'Y-m-d H:00:00' );
+	$table  = turf_raw_hits_table();
+	$fresh  = ( null !== $page_age && $page_age <= turf_cache_fresh_seconds() ) ? 1 : 0;
+	$cached = ( null !== $page_age && ! $fresh ) ? 1 : 0;
 
 	$wpdb->query( $wpdb->prepare(
-		"INSERT INTO $table (hit_hour, $column) VALUES (%s, 1)
-		ON DUPLICATE KEY UPDATE $column = $column + 1",
-		$hour
+		"INSERT INTO $table (hit_hour, hits, fresh_hits, cached_hits) VALUES (%s, 1, %d, %d)
+		ON DUPLICATE KEY UPDATE hits = hits + 1, fresh_hits = fresh_hits + %d, cached_hits = cached_hits + %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own-prefix table.
+		gmdate( 'Y-m-d H:00:00' ),
+		$fresh,
+		$cached,
+		$fresh,
+		$cached
 	) );
+}
+
+/**
+ * How old the HTML may be, in seconds, to still count as rendered for this
+ * visitor. Leaves room for a slow page and a slow tracking request; a cached
+ * copy younger than this counts as rendered too.
+ */
+function turf_cache_fresh_seconds() {
+	return (int) apply_filters( 'turf_cache_fresh_seconds', 20 );
+}
+
+/**
+ * How old the page's HTML was when the visitor opened it, in seconds, from two
+ * numbers js/views.js sends along: the server time at which WordPress rendered
+ * the page (part of the HTML, so a cached copy carries the old time) and the
+ * milliseconds since the visitor opened it. Subtracting the latter keeps a
+ * page whose scripts are delayed until the first click from looking cached.
+ * Both clocks are only used for a difference, so the visitor's own clock
+ * doesn't matter.
+ *
+ * @return int|null Null when unknown: HTML cached before Turf 1.36, or a value
+ *                  that makes no sense.
+ */
+function turf_request_page_age() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- anonymous counter, see turf_ajax_track_view().
+	$rendered = isset( $_POST['rendered'] ) ? absint( $_POST['rendered'] ) : 0;
+	$waited   = isset( $_POST['waited'] ) ? absint( $_POST['waited'] ) : 0;
+	// phpcs:enable
+
+	$age = time() - $rendered;
+
+	// A few seconds in the future is clock drift between two web servers.
+	if ( ! $rendered || $age < -MINUTE_IN_SECONDS ) {
+		return null;
+	}
+
+	return max( 0, $age - (int) round( $waited / 1000 ) );
 }
 
 /**
@@ -902,18 +927,6 @@ function turf_enqueue() {
 		}
 	}
 
-	// This function runs only when PHP actually renders a trackable page (a
-	// cache miss), so it's the right place to count an "origin render" for the
-	// cache-offload metric. Guard it with the same bot/editor exclusion the raw
-	// hit uses: bots and editors don't fire the tracking JS, so counting their
-	// renders here would push origin renders above browser pageviews and skew
-	// the offload rate negative.
-	$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
-
-	if ( ! turf_is_bot( $user_agent ) && ! current_user_can( 'edit_posts' ) ) {
-		turf_record_origin_render();
-	}
-
 	wp_enqueue_script(
 		'turf-views',
 		TURF_URL . 'js/views.js',
@@ -927,6 +940,8 @@ function turf_enqueue() {
 		'postId'     => $object_id,
 		'objectType' => $object_type,
 		'pageType'   => $page_type,
+		// Stays in the HTML when a cache stores it: see turf_request_page_age().
+		'rendered'   => time(),
 		/* translators: %s is the (already locale-formatted) view count. */
 		'viewsLabel' => __( '%s times viewed', 'turf-stats' ),
 		'locale'     => get_bloginfo( 'language' ),
@@ -991,7 +1006,7 @@ function turf_track_view( $object_id, $object_type = 'post', $extra = array() ) 
 	$suspect      = turf_view_suspect_flag( $visitor_hash, $extra );
 
 	if ( ! empty( $extra['is_pageview'] ) && ! $suspect ) {
-		turf_record_raw_hit();
+		turf_record_raw_hit( $extra['page_age'] ?? null );
 	}
 
 	$recent = $wpdb->get_var( $wpdb->prepare(
@@ -1067,7 +1082,7 @@ function turf_track_other_view( $page_type, $extra = array() ) {
 	$suspect      = turf_view_suspect_flag( $visitor_hash, $extra );
 
 	if ( ! empty( $extra['is_pageview'] ) && ! $suspect ) {
-		turf_record_raw_hit();
+		turf_record_raw_hit( $extra['page_age'] ?? null );
 	}
 
 	// Dedup per page_type + path, so the agenda and an archive viewed within
@@ -1140,6 +1155,7 @@ function turf_ajax_track_view() {
 		// Flags this as a real browser pageview, so the raw hit counter fires
 		// here but not for REST/app or redirect-time server-side tracking.
 		'is_pageview'   => true,
+		'page_age'      => turf_request_page_age(),
 	);
 
 	// The linking page, for internal navigation only ("which pages send
