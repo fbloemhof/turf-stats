@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, page views, cookieless
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.35.0
+Stable tag: 1.36.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,28 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
    tracked separately from human visitors, with the pages they crawl most.
 
 == Changelog ==
+
+= 1.36.0 =
+* Funnels count every row of the period. Before, each step read at most the
+  20,000 oldest rows, so on a busy site a longer period could show 0 visitors
+  for a step that a shorter one did count.
+* Funnels: "view /events/" and other archive paths work. WordPress can resolve
+  such a path to an unrelated attachment; the step then looked for that one.
+  The conversion of a form on such a page had the same problem.
+* Charts per day, peak hours and the start of a period follow the site's
+  timezone, including daylight saving time. Views just after midnight used to
+  land on the day before (for a site in Amsterdam: until 1 or 2 am).
+* Median next to the average for time per visit, load time and reading time:
+  averages are pulled up by tabs left open. Needs MySQL 8.0+ / MariaDB 10.2+.
+* KPI snapshot: a fixed set of key figures for the selected period with their
+  definitions, as CSV or JSON, to compare before and after a change.
+* Email report: "Needs attention" names traffic sources (app, push, search
+  engines, AI, ...) that lost at least half of their views.
+* Email report: optional minimum number of different visitors before a search
+  term is named, since search terms can be people's names. Off by default.
+* The load time box shows a dash again when there is no data, instead of "ms".
+* Device, browser, OS, screen resolution and PWA vs. browser show the share of
+  visitors next to the numbers instead of only in a tooltip.
 
 = 1.35.0 =
 * Search: only searches by visitors that ran the tracking JS within a day
@@ -507,6 +529,11 @@ On the plugin's GitHub repository: https://github.com/fbloemhof/turf-stats/issue
 * See https://github.com/fbloemhof/turf-stats/releases for the full history.
 
 == Upgrade Notice ==
+
+= 1.36.0 =
+Charts per day now follow the site's timezone instead of UTC, so numbers per day
+can shift slightly compared to 1.35, also for past days. Funnels no longer miss
+visitors on busy sites.
 
 = 1.35.0 =
 Raw data is now kept 13 months instead of 18. Sites with older data keep 18

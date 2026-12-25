@@ -61,7 +61,9 @@ WordPress 6.0+, PHP 7.4+. No other plugins required.
   [Country detection without Cloudflare](#country-detection-without-cloudflare)).
 - **New vs. returning visitors.**
 - **Scroll depth and reading time** per page, sent once when a visitor leaves
-  (via `navigator.sendBeacon`).
+  (via `navigator.sendBeacon`). Reading time, time per visit and load time show
+  the median next to the average (MySQL 8.0+ / MariaDB 10.2+), since a few tabs
+  left open pull an average up.
 
 ### Acquisition
 
@@ -229,6 +231,15 @@ headline numbers (Views / Raw views / Visitors / Views per visitor / Comments /
 Bounce rate / Avg. time per visit) refresh live every 30 seconds via AJAX, same
 idea as "Online now"; everything below stays as rendered on page load.
 
+**KPI snapshot** (buttons under the overview) exports a fixed set of key figures
+for the selected period — views and visitors per day, share per source, bounce,
+average and median times, search success, 404s seen by people, visits from AI
+assistants — as CSV or JSON, each with its definition. Export one before and one
+after a change to compare like with like.
+
+Periods, charts per day and peak hours use the site's timezone; the data itself
+is stored in UTC.
+
 Every block on every Turf admin page is a real wp-admin postbox: collapsible,
 draggable/reorderable (order remembered per user), and individually hideable via
 "Screen Options". Colors follow the user's chosen admin color scheme. Lists
@@ -276,7 +287,7 @@ A visitor reaches a step when they did it within an hour (`turf_funnel_step_wind
 after reaching the previous one, matched on the same cookieless visitor hash
 views use — so a funnel covers data recorded before it was defined. Clicks only
 count from 1.30.0 on (older clicks have no visitor hash). Taxonomy archives
-can't be a `view` step. Code can add funnels in the parsed shape through the
+can't be a `view` step. Steps are matched in SQL over every row of the period. Code can add funnels in the parsed shape through the
 `turf_funnels` filter (see `includes/funnels.php`).
 
 ### Ready-made social-share links
@@ -372,6 +383,8 @@ is *method* (deduplication) versus real *loss* (ad-blockers, etc.).
 | `turf_retention_days_per_run` | `62` | Days of views archived and deleted per daily retention run |
 | `turf_404s_id_query_keys` | `p`, `page_id`, `attachment_id` | 404 parameters whose numeric value is stored (`/?p=123`) |
 | `turf_other_bot_agents_per_day` | `5` | User-agents of "Other bot" kept per day |
+| `turf_source_drop_min_views` | `50` | Views a source needs in the previous period before the email report can flag its drop |
+| `turf_source_drop_min_percent` | `50` | Drop, in percent, from which the email report names a source under "Needs attention" |
 | `turf_email_report_review_hint_interval_days` | `90` | Minimum days between two email reports that carry the one-line review hint (0 turns it off) |
 
 ---
